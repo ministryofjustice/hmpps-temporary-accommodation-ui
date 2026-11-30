@@ -13,9 +13,9 @@ import type { Cas3Extension } from './Cas3Extension';
 import type { Cas3NonArrival } from './Cas3NonArrival';
 import type { Cas3Overstay } from './Cas3Overstay';
 import type { Cas3Turnaround } from './Cas3Turnaround';
-import type { FullPerson } from './FullPerson';
-import type { RestrictedPerson } from './RestrictedPerson';
-import type { UnknownPerson } from './UnknownPerson';
+import type { FullPersonSummary } from './FullPersonSummary';
+import type { RestrictedPersonSummary } from './RestrictedPersonSummary';
+import type { UnknownPersonSummary } from './UnknownPersonSummary';
 export type Cas3Booking = {
     applicationId?: string;
     arrival?: Cas3Arrival;
@@ -48,7 +48,7 @@ export type Cas3Booking = {
     originalArrivalDate: string;
     originalDepartureDate: string;
     overstays: Array<Cas3Overstay>;
-    person: (FullPerson | RestrictedPerson | UnknownPerson);
+    person: (FullPersonSummary | RestrictedPersonSummary | UnknownPersonSummary);
     premises: Cas3BookingPremisesSummary;
     status: Cas3BookingStatus;
     /**

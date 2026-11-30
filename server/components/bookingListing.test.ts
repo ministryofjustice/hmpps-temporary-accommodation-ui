@@ -3,7 +3,7 @@ import {
   cas3OverstayFactory,
   cas3TurnaroundFactory,
   personFactory,
-  restrictedPersonFactory,
+  restrictedPersonSummaryFactory,
 } from '../testutils/factories'
 import { getOverstaySummary, statusTag } from '../utils/bookingUtils'
 import {
@@ -41,7 +41,7 @@ describe('BookingListing', () => {
 
     it('returns summary list rows for the person of a booking when the person is a LAO', () => {
       const booking = cas3BookingFactory.build({
-        person: restrictedPersonFactory.build(),
+        person: restrictedPersonSummaryFactory.build(),
       })
 
       const result = personSummaryListRows(booking)

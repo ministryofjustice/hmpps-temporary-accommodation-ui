@@ -2,7 +2,7 @@ import { fakerEN_GB as faker } from '@faker-js/faker'
 import { Factory } from 'fishery'
 import { Cas3AssessmentSummary as AssessmentSummary } from '@approved-premises/api'
 import { DateFormats } from '../../utils/dateUtils'
-import { fullPersonFactory as personFactory } from './person'
+import { fullPersonSummaryFactory as personFactory } from './personSummary'
 import risksFactory from './risks'
 import referenceDataFactory from './referenceData'
 

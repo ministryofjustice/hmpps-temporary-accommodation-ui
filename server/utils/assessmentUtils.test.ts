@@ -7,7 +7,7 @@ import {
   personFactory,
   placeContextFactory,
   referenceDataFactory,
-  restrictedPersonFactory,
+  restrictedPersonSummaryFactory,
 } from '../testutils/factories'
 import * as validation from './validation'
 import {
@@ -60,7 +60,7 @@ describe('assessmentUtils', () => {
     it('returns a table row for the given assessment summary for the assessments table when the person is a LAO', () => {
       const assessmentSummary = assessmentSummaryFactory.build({
         id: 'some-id',
-        person: restrictedPersonFactory.build(),
+        person: restrictedPersonSummaryFactory.build(),
       })
 
       const result = assessmentTableRows(assessmentSummary)

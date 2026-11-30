@@ -1,10 +1,10 @@
 import Component from './component'
-import { Person } from '../../server/@types/shared'
+import { Person, PersonSummary } from '../../server/@types/shared'
 import { DateFormats } from '../../server/utils/dateUtils'
 import { isFullPerson, personName } from '../../server/utils/personUtils'
 
 export default class PopDetailsHeaderComponent extends Component {
-  constructor(private readonly person: Person) {
+  constructor(private readonly person: Person | PersonSummary) {
     super()
   }
 

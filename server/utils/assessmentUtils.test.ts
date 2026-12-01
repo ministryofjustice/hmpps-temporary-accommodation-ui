@@ -8,6 +8,7 @@ import {
   placeContextFactory,
   referenceDataFactory,
   restrictedPersonSummaryFactory,
+  tierDtoFactory,
 } from '../testutils/factories'
 import * as validation from './validation'
 import {
@@ -51,6 +52,7 @@ describe('assessmentUtils', () => {
           html: `<a href="${paths.assessments.summary({ id: 'some-id' })}">John Smith</a><div class="govuk-body govuk-!-margin-bottom-0"> ABC123</div>`,
           attributes: { 'data-sort-value': 'John Smith' },
         },
+        { text: undefined },
         { text: assessmentSummary.probationDeliveryUnitName },
         { text: '27 February 2023', attributes: { 'data-sort-value': '2023-02-27' } },
         { text: '13 April 2023', attributes: { 'data-sort-value': '2023-04-13' } },
@@ -94,6 +96,7 @@ describe('assessmentUtils', () => {
           html: `<a href="${paths.assessments.summary({ id: 'some-id' })}">John Smith</a><div class="govuk-body govuk-!-margin-bottom-0"> ABC123</div>`,
           attributes: { 'data-sort-value': 'John Smith' },
         },
+        { text: undefined },
         { text: assessmentSummary.probationDeliveryUnitName },
         { text: '27 February 2023', attributes: { 'data-sort-value': '2023-02-27' } },
         { text: '13 April 2023', attributes: { 'data-sort-value': '2023-04-13' } },
@@ -127,6 +130,7 @@ describe('assessmentUtils', () => {
           attributes: { 'data-sort-value': 'John Smith' },
         },
         { text: undefined },
+        { text: undefined },
         { text: '27 February 2023', attributes: { 'data-sort-value': '2023-02-27' } },
         { text: '13 April 2023', attributes: { 'data-sort-value': '2023-04-13' } },
         {
@@ -136,6 +140,46 @@ describe('assessmentUtils', () => {
           html: '<strong class="govuk-tag govuk-tag--grey">Unallocated</strong>',
         },
       ])
+    })
+
+    it('returns a table row for the given assessment summary for the assessments table when the person has a tier', () => {
+      const assessmentSummary = assessmentSummaryFactory.build({
+        id: 'some-id',
+        person: personFactory.build({
+          name: 'John Smith',
+          crn: 'ABC123',
+          tier: tierDtoFactory.build({ tierScore: 'A3' }),
+        }),
+        arrivalDate: '2023-04-13',
+        createdAt: '2023-02-27',
+        status: 'unallocated',
+      })
+
+      const result = assessmentTableRows(assessmentSummary)
+
+      expect(result).toEqual([
+        {
+          html: `<a href="${paths.assessments.summary({ id: 'some-id' })}">John Smith</a><div class="govuk-body govuk-!-margin-bottom-0"> ABC123</div>`,
+          attributes: { 'data-sort-value': 'John Smith' },
+        },
+        { text: 'A3' },
+        { text: assessmentSummary.probationDeliveryUnitName },
+        { text: '27 February 2023', attributes: { 'data-sort-value': '2023-02-27' } },
+        { text: '13 April 2023', attributes: { 'data-sort-value': '2023-04-13' } },
+      ])
+    })
+
+    it('returns a table row for the given assessment summary for the assessments table without a tier when the person is a LAO', () => {
+      const assessmentSummary = assessmentSummaryFactory.build({
+        id: 'some-id',
+        person: restrictedPersonSummaryFactory.build({
+          tier: tierDtoFactory.build({ tierScore: 'A3' }),
+        }),
+      })
+
+      const result = assessmentTableRows(assessmentSummary)
+
+      expect(result[1]).toEqual({ text: undefined })
     })
   })
 
@@ -319,6 +363,10 @@ describe('assessmentUtils', () => {
           attributes: { 'aria-sort': 'none' },
         },
         {
+          html: '<a href="?foo=bar&sortBy=tier&sortDirection=asc"><button>Tier</button></a>',
+          attributes: { 'aria-sort': 'none' },
+        },
+        {
           html: '<a href="?foo=bar&sortBy=probationDeliveryUnitName&sortDirection=desc"><button>PDU (Probation Delivery Unit)</button></a>',
           attributes: { 'aria-sort': 'ascending' },
         },
@@ -339,6 +387,10 @@ describe('assessmentUtils', () => {
       expect(result).toEqual([
         {
           html: '<a href="?foo=bar&sortBy=name&sortDirection=asc"><button>Name / CRN</button></a>',
+          attributes: { 'aria-sort': 'none' },
+        },
+        {
+          html: '<a href="?foo=bar&sortBy=tier&sortDirection=asc"><button>Tier</button></a>',
           attributes: { 'aria-sort': 'none' },
         },
         {

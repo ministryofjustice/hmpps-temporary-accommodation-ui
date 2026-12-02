@@ -25,8 +25,8 @@ export class ViewBedspacesPage extends BasePage {
     await expect(rowTextHelper('Additional bedspace details')).toContainText(bedspace.additionalDetails)
   }
 
-  async clickManageBedspaceLink(bedspace: Bedspace) {
-    const bedspaceSection = this.page.getByText(`Bedspace reference: ${bedspace.reference}`).locator('..')
+  async clickManageBedspaceLink(bedspaceReference: string) {
+    const bedspaceSection = this.page.getByText(`Bedspace reference: ${bedspaceReference}`).locator('..')
     await bedspaceSection.getByText('View bedspace').click()
   }
 

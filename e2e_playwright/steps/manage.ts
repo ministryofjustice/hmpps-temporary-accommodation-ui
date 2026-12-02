@@ -17,6 +17,9 @@ import { UnarchiveBedspacePage } from '../pages/manage/unarchiveBedspacePage'
 import { CancelArchiveBedspacePage } from '../pages/manage/cancelArchiveBedspacePage'
 import { CancelUnarchiveBedspacePage } from '../pages/manage/cancelUnarchiveBedspacePage'
 import { CancelUnarchivePropertyPage } from '../pages/manage/cancelUnarchivePropertyPage'
+import { BedspaceSearchPage } from '../pages/manage/bedspaceSearchPage'
+import { visitDashboard } from './signIn'
+import { propertyId } from '../utils/manage'
 
 export const visitListPropertiesPage = async (page: Page) => {
   // TODO: navigate to the list properties page from the dashboard once the v2 pages are live in prod
@@ -37,22 +40,28 @@ export const createProperty = async (page: Page, property: Property) => {
   expect(isBannerMessageDisplayed).toBe(true)
 }
 
-export const searchForProperty = async (page: Page, address: string) => {
-  const listPropertiesPage = await ListPropertiesPage.initialise(page)
-  await listPropertiesPage.searchForOnlineProperty(address)
-  await listPropertiesPage.checkAllEntriesMatchAddress(address)
-}
-
-export const navigateToProperty = async (page: Page, property: Property) => {
-  const listPropertiesPage = await ListPropertiesPage.initialise(page)
-  await listPropertiesPage.clickManageLink(property)
-  await showProperty(page, property)
-}
-
 export const showProperty = async (page: Page, property: Property) => {
   const shortAddress = `${property.addressLine1}, ${property.postcode}`
   const showPropertyPage = await ViewPropertyPage.initialise(page, shortAddress)
   await showPropertyPage.shouldShowPropertyDetails(property)
+}
+
+export const viewExistingProperty = async (page: Page, premisesId: string) => {
+  await ViewPropertyPage.goto(page, premisesId)
+  const viewPropertyPage = new ViewPropertyPage(page)
+  await viewPropertyPage.shouldShowPropertyStatus('Online')
+
+  const shortAddress = (await page.locator('h1').textContent()).trim()
+  const postcode = shortAddress.split(',').pop().trim()
+
+  await visitListPropertiesPage(page)
+  const listPropertiesPage = await ListPropertiesPage.initialise(page)
+  await listPropertiesPage.searchForOnlineProperty(postcode)
+  await listPropertiesPage.checkAllEntriesMatchAddress(postcode)
+  await listPropertiesPage.clickManageLink(postcode)
+
+  const showPropertyPage = await ViewPropertyPage.initialise(page, shortAddress)
+  await showPropertyPage.shouldShowPropertyStatus('Online')
 }
 
 export const editProperty = async (page: Page, property: Property, updatedProperty: Property) => {
@@ -183,36 +192,48 @@ export const createBedspace = async (page: Page, property: Property, bedspace: B
   await showBedspacePage.shouldShowBedspaceDetails(bedspace)
 }
 
-export const navigateToPropertyFromBedspace = async (page: Page, property: Property, bedspace: Bedspace) => {
-  const shortAddress = `${property.addressLine1}, ${property.postcode}`
+export const createBedspaceForExistingProperty = async (page: Page, premisesId: string, bedspace: Bedspace) => {
+  await ViewPropertyPage.goto(page, premisesId)
+  const viewPropertyPage = new ViewPropertyPage(page)
+  await viewPropertyPage.clickAddABedspace()
+
+  const addBedspacePage = await AddBedspacePage.initialise(page)
+  await addBedspacePage.enterFormDetails(bedspace)
+  await addBedspacePage.clickSubmit()
+
   const showBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
-  await showBedspacePage.clickBackToProperty(shortAddress)
+  const isBannerMessageDisplayed = await showBedspacePage.isBannerMessageDisplayed('Bedspace added')
+  expect(isBannerMessageDisplayed).toBe(true)
+  await showBedspacePage.shouldShowBedspaceDetails(bedspace)
 }
 
-export const navigateToBedspace = async (page: Page, property: Property, bedspace: Bedspace) => {
-  const shortAddress = `${property.addressLine1}, ${property.postcode}`
+export const viewExistingBedspace = async (page: Page, premisesId: string, bedspaceId: string) => {
+  await ViewPropertyPage.goto(page, premisesId)
+  const shortAddress = (await page.locator('h1').textContent()).trim()
+
+  await ViewBedspacePage.goto(page, premisesId, bedspaceId)
+  const bedspaceHeading = await page.locator('h1').textContent()
+  const bedspaceReference = bedspaceHeading.replace('Bedspace reference:', '').trim()
+  const showBedspacePage = new ViewBedspacePage(page)
+  await showBedspacePage.shouldShowBedspaceStatus('Online')
+
+  await showBedspacePage.clickBackToProperty(shortAddress)
   const showPropertyPage = await ViewPropertyPage.initialise(page, shortAddress)
   await showPropertyPage.clickBedspacesOverview()
 
   const showBedspacesPage = await ViewBedspacesPage.initialise(page, shortAddress)
-  await showBedspacesPage.shouldShowBedspace(bedspace)
-  await showBedspacesPage.clickManageBedspaceLink(bedspace)
+  await showBedspacesPage.clickManageBedspaceLink(bedspaceReference)
+
+  const reshownBedspacePage = await ViewBedspacePage.initialise(page, bedspaceReference)
+  await reshownBedspacePage.shouldShowBedspaceStatus('Online')
 }
 
-export const showBedspace = async (page: Page, property: Property, bedspace: Bedspace) => {
+export const editBedspaceForExistingProperty = async (page: Page, bedspace: Bedspace, updatedBedspace: Bedspace) => {
   const showBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
-  await showBedspacePage.shouldShowPropertySummary(property)
-  await showBedspacePage.shouldShowBedspaceDetails(bedspace)
-}
-
-export const editBedspace = async (page: Page, property: Property, bedspace: Bedspace, updatedBedspace: Bedspace) => {
-  const showBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
-  await showBedspacePage.shouldShowPropertySummary(property)
   await showBedspacePage.shouldShowBedspaceDetails(bedspace)
   await showBedspacePage.clickEditButton()
 
   const editBedspacePage = await EditBedspacePage.initialise(page)
-  await editBedspacePage.shouldShowPropertySummary(property)
   await editBedspacePage.shouldShowBedspaceDetails(bedspace)
   await editBedspacePage.clearFormDetails()
   await editBedspacePage.enterFormDetails(updatedBedspace)
@@ -221,8 +242,7 @@ export const editBedspace = async (page: Page, property: Property, bedspace: Bed
   const showUpdatedBedspacePage = await ViewBedspacePage.initialise(page, updatedBedspace.reference)
   const isBannerMessageDisplayed = await showUpdatedBedspacePage.isBannerMessageDisplayed('Bedspace edited')
   expect(isBannerMessageDisplayed).toBe(true)
-  await showBedspacePage.shouldShowPropertySummary(property)
-  await showBedspacePage.shouldShowBedspaceDetails(updatedBedspace)
+  await showUpdatedBedspacePage.shouldShowBedspaceDetails(updatedBedspace)
 }
 
 export const archiveBedspace = async (page: Page, bedspace: Bedspace, options: { date?: Date } = {}) => {
@@ -252,6 +272,17 @@ export const archiveBedspace = async (page: Page, bedspace: Bedspace, options: {
     expect(isArchiveBedspaceOnlyMessageDisplayed || isArchivedBedspaceAndPropertyMessageDisplayed).toBe(true)
     await showArchivedBedspacePage.shouldShowBedspaceStatus('Archived')
   }
+}
+
+export const assertArchiveFailure = async (page: Page, bedspaceId: string) => {
+  await ViewBedspacePage.goto(page, propertyId, bedspaceId)
+  const showBedspacePage = new ViewBedspacePage(page)
+  await showBedspacePage.clickArchiveButton()
+
+  await expect(page.locator('h1')).toContainText('You cannot archive')
+  await expect(page.locator('p')).toContainText(
+    'This bedspace has a booking or void that prevents it from being archived.',
+  )
 }
 
 export const unarchiveBedspace = async (page: Page, bedspace: Bedspace, options: { date?: Date } = {}) => {
@@ -297,6 +328,25 @@ export const cancelUnarchiveBedspace = async (page: Page, bedspace: Bedspace, op
   )
   expect(isBannerMessageDisplayed).toBe(true)
   await showCancelledUnarchiveBedspacePage.shouldShowBedspaceStatus('Archived')
+}
+
+export const searchForExistingBedspace = async (page: Page, premisesId: string, bedspaceId: string) => {
+  await ViewPropertyPage.goto(page, premisesId)
+  const viewPropertyPage = new ViewPropertyPage(page)
+  const pdu = (await viewPropertyPage.getRowTextByLabel('Probation delivery unit').textContent()).trim()
+
+  await ViewBedspacePage.goto(page, premisesId, bedspaceId)
+  const heading = await page.locator('h1').textContent()
+  const bedspaceReference = heading.replace('Bedspace reference:', '').trim()
+
+  const dashboardPage = await visitDashboard(page)
+  await dashboardPage.clickSearchBedspacesLink()
+
+  const bedspaceSearchPage = await BedspaceSearchPage.initialise(page)
+  await bedspaceSearchPage.selectProbationDeliveryUnit(pdu)
+  await bedspaceSearchPage.clickSubmit('Search')
+
+  await bedspaceSearchPage.shouldShowBedspaceResult(bedspaceReference)
 }
 
 export const cancelArchiveBedspace = async (page: Page, bedspace: Bedspace, options: { date: Date }) => {

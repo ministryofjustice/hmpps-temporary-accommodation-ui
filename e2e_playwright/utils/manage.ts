@@ -1,6 +1,9 @@
 import { Bedspace, Property } from '@temporary-accommodation-ui/e2e'
 import { fakerEN_GB as faker } from '@faker-js/faker'
 
+export const propertyId = 'f608aea9-52e8-4da0-ae33-f6b484de4dd7'
+export const bedspaceId = 'f8455920-b835-4e67-bf10-4f89c538c60f'
+
 export function getProperty(): Property {
   return {
     name: `${faker.word.adjective()} ${faker.word.adverb()} ${faker.word.noun()}`,

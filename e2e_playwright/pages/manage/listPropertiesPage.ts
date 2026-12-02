@@ -1,5 +1,4 @@
 import { Page, expect } from '@playwright/test'
-import { Property } from '@temporary-accommodation-ui/e2e'
 import { BasePage } from '../basePage'
 
 export class ListPropertiesPage extends BasePage {
@@ -32,7 +31,7 @@ export class ListPropertiesPage extends BasePage {
     await Promise.all(promises)
   }
 
-  async clickManageLink(property: Property) {
-    await this.page.locator('table tr').getByText(property.addressLine1).locator('..').getByText('Manage').click()
+  async clickManageLink(addressLine1: string) {
+    await this.page.locator('table tr').getByText(addressLine1).locator('..').getByText('Manage').click()
   }
 }

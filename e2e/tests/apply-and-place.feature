@@ -9,9 +9,7 @@ Feature: Apply for and book a Temporary Accommodation bedspace
 
   Scenario: Booking a bedspace from an assessment
     Given I am logged in as an assessor
-    When I view an existing active premises
-    And I'm creating a bedspace
-    And I create a bedspace with all necessary details
+    When I view an existing active bedspace
     And I return to the dashboard
     And I view the list of assessments
     And I view the assessment

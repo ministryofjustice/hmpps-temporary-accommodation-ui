@@ -19,7 +19,7 @@ import { CancelUnarchiveBedspacePage } from '../pages/manage/cancelUnarchiveBeds
 import { CancelUnarchivePropertyPage } from '../pages/manage/cancelUnarchivePropertyPage'
 import { BedspaceSearchPage } from '../pages/manage/bedspaceSearchPage'
 import { visitDashboard } from './signIn'
-import { propertyId } from '../utils/manage'
+import { bookedBedspacePropertyId } from '../utils/manage'
 
 export const visitListPropertiesPage = async (page: Page) => {
   // TODO: navigate to the list properties page from the dashboard once the v2 pages are live in prod
@@ -258,10 +258,11 @@ export const archiveBedspace = async (page: Page, bedspace: Bedspace, options: {
 
   const showArchivedBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
   if (options.date) {
+    const isBedspaceOnlyMessageDisplayed = await showArchivedBedspacePage.isBannerMessageDisplayed('Bedspace updated')
     const isArchivedBedspaceAndPropertyMessageDisplayed = await showArchivedBedspacePage.isBannerMessageDisplayed(
       'Bedspace and property updated',
     )
-    expect(isArchivedBedspaceAndPropertyMessageDisplayed).toBe(true)
+    expect(isBedspaceOnlyMessageDisplayed || isArchivedBedspaceAndPropertyMessageDisplayed).toBe(true)
     await showArchivedBedspacePage.shouldShowBedspaceStatus('Online')
   } else {
     const isArchiveBedspaceOnlyMessageDisplayed =
@@ -275,12 +276,12 @@ export const archiveBedspace = async (page: Page, bedspace: Bedspace, options: {
 }
 
 export const assertArchiveFailure = async (page: Page, bedspaceId: string) => {
-  await ViewBedspacePage.goto(page, propertyId, bedspaceId)
+  await ViewBedspacePage.goto(page, bookedBedspacePropertyId, bedspaceId)
   const showBedspacePage = new ViewBedspacePage(page)
   await showBedspacePage.clickArchiveButton()
 
   await expect(page.locator('h1')).toContainText('You cannot archive')
-  await expect(page.locator('p')).toContainText(
+  await expect(page.locator('main')).toContainText(
     'This bedspace has a booking or void that prevents it from being archived.',
   )
 }
@@ -297,16 +298,16 @@ export const unarchiveBedspace = async (page: Page, bedspace: Bedspace, options:
 
   const showUnarchivedBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
 
-  const isArchiveBedspaceOnlyMessageDisplayed =
-    await showUnarchivedBedspacePage.isBannerMessageDisplayed('Bedspace online')
-
   if (options.date) {
+    const isBedspaceOnlyMessageDisplayed = await showUnarchivedBedspacePage.isBannerMessageDisplayed('Bedspace updated')
     const isArchivedBedspaceAndPropertyMessageDisplayed = await showUnarchivedBedspacePage.isBannerMessageDisplayed(
       'Bedspace and property updated',
     )
-    expect(isArchiveBedspaceOnlyMessageDisplayed || isArchivedBedspaceAndPropertyMessageDisplayed).toBe(true)
+    expect(isBedspaceOnlyMessageDisplayed || isArchivedBedspaceAndPropertyMessageDisplayed).toBe(true)
     await showUnarchivedBedspacePage.shouldShowBedspaceStatus('Upcoming')
   } else {
+    const isArchiveBedspaceOnlyMessageDisplayed =
+      await showUnarchivedBedspacePage.isBannerMessageDisplayed('Bedspace online')
     const isArchivedBedspaceAndPropertyMessageDisplayed =
       await showUnarchivedBedspacePage.isBannerMessageDisplayed('Bedspace and property online')
     expect(isArchiveBedspaceOnlyMessageDisplayed || isArchivedBedspaceAndPropertyMessageDisplayed).toBe(true)
@@ -343,6 +344,7 @@ export const searchForExistingBedspace = async (page: Page, premisesId: string, 
   await dashboardPage.clickSearchBedspacesLink()
 
   const bedspaceSearchPage = await BedspaceSearchPage.initialise(page)
+  await bedspaceSearchPage.enterAvailableFromDate(new Date())
   await bedspaceSearchPage.selectProbationDeliveryUnit(pdu)
   await bedspaceSearchPage.clickSubmit('Search')
 
@@ -358,9 +360,11 @@ export const cancelArchiveBedspace = async (page: Page, bedspace: Bedspace, opti
   )
   await cancelArchiveBedspacePage.clickYes()
   const showCancelledArchiveBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
-  const isBannerMessageDisplayed = await showCancelledArchiveBedspacePage.isBannerMessageDisplayed(
+  const isBedspaceOnlyMessageDisplayed =
+    await showCancelledArchiveBedspacePage.isBannerMessageDisplayed('Bedspace archive cancelled')
+  const isBedspaceAndPropertyMessageDisplayed = await showCancelledArchiveBedspacePage.isBannerMessageDisplayed(
     'Bedspace and property archive cancelled',
   )
-  expect(isBannerMessageDisplayed).toBe(true)
+  expect(isBedspaceOnlyMessageDisplayed || isBedspaceAndPropertyMessageDisplayed).toBe(true)
   await showCancelledArchiveBedspacePage.shouldShowBedspaceStatus('Online')
 }

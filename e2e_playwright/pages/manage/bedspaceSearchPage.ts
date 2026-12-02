@@ -15,6 +15,13 @@ export class BedspaceSearchPage extends BasePage {
     await this.page.getByLabel(pduName, { exact: true }).check()
   }
 
+  async enterAvailableFromDate(date: Date) {
+    const dateGroup = this.page.getByRole('group', { name: 'Available from' })
+    await dateGroup.getByLabel('Day').fill(date.getDate().toString())
+    await dateGroup.getByLabel('Month').fill((date.getMonth() + 1).toString())
+    await dateGroup.getByLabel('Year').fill(date.getFullYear().toString())
+  }
+
   async shouldShowBedspaceResult(bedspaceReference: string) {
     await expect(this.page.getByRole('link', { name: `Bedspace reference: ${bedspaceReference}` })).toBeVisible()
   }

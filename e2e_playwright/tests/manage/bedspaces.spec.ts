@@ -1,5 +1,5 @@
 import { test } from '../../test'
-import { bedspaceId, getBedspace, getProperty, propertyId } from '../../utils/manage'
+import { bedspaceId, bookedBedspaceId, getBedspace, getProperty, propertyId } from '../../utils/manage'
 import { signIn } from '../../steps/signIn'
 import {
   archiveBedspace,
@@ -65,7 +65,7 @@ test('Cancel archive of a bedspace', async ({ page, assessor }) => {
 
 test('Cannot archive a bedspace with blocking booking/void', async ({ page, assessor }) => {
   await signIn(page, assessor)
-  await assertArchiveFailure(page, bedspaceId)
+  await assertArchiveFailure(page, bookedBedspaceId)
 })
 
 test('Unarchive a bedspace', async ({ page, assessor }) => {

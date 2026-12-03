@@ -79,6 +79,7 @@ import referralHistorySystemNoteFactory from './referralHistorySystemNote'
 import referralHistoryUserNoteFactory from './referralHistoryUserNote'
 import risksFactory from './risks'
 import roshRisksFactory from './roshRisks'
+import tierDtoFactory from './tierDto'
 import tierEnvelopeFactory from './tierEnvelopeFactory'
 import { timelineEventsFactory } from './timelineEvents'
 import userFactory, { userProfileFactory } from './user'
@@ -167,6 +168,7 @@ export {
   unknownPersonSummaryFactory,
   risksFactory,
   roshRisksFactory,
+  tierDtoFactory,
   tierEnvelopeFactory,
   timelineEventsFactory,
   userFactory,

@@ -71,6 +71,12 @@ describe('AssessmentsController', () => {
       },
     },
     {
+      html: '<a href="?sortBy=tier&sortDirection=asc"><button>Tier</button></a>',
+      attributes: {
+        'aria-sort': 'none',
+      },
+    },
+    {
       html: '<a href="?sortBy=probationDeliveryUnitName&sortDirection=asc"><button>PDU (Probation Delivery Unit)</button></a>',
       attributes: {
         'aria-sort': 'none',
@@ -159,6 +165,7 @@ describe('AssessmentsController', () => {
           expectedHeaders = [
             tableHeaders[0],
             tableHeaders[1],
+            tableHeaders[2],
             {
               html: '<a href="?sortBy=createdAt&sortDirection=asc"><button>Referral received</button></a>',
               attributes: {

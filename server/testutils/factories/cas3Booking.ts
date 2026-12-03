@@ -4,7 +4,7 @@ import { Factory } from 'fishery'
 
 import type { Cas3Booking, Cas3Overstay } from '@approved-premises/api'
 import { DateFormats } from '../../utils/dateUtils'
-import { fullPersonFactory as personFactory } from './person'
+import { fullPersonSummaryFactory as personFactory } from './personSummary'
 import cas3ArrivalFactory from './cas3Arrival'
 import cas3CancellationFactory from './cas3Cancellation'
 import cas3ConfirmationFactory from './cas3Confirmation'

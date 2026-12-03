@@ -1,0 +1,28 @@
+import { Page, expect } from '@playwright/test'
+import { BasePage } from '../basePage'
+
+export class BedspaceSearchPage extends BasePage {
+  static async initialise(page: Page) {
+    await expect(page.locator('h1')).toContainText('Search for available bedspaces')
+    return new BedspaceSearchPage(page)
+  }
+
+  static async goto(page: Page) {
+    await page.goto('/find-a-bedspace')
+  }
+
+  async selectProbationDeliveryUnit(pduName: string) {
+    await this.page.getByLabel(pduName, { exact: true }).check()
+  }
+
+  async enterAvailableFromDate(date: Date) {
+    const dateGroup = this.page.getByRole('group', { name: 'Available from' })
+    await dateGroup.getByLabel('Day').fill(date.getDate().toString())
+    await dateGroup.getByLabel('Month').fill((date.getMonth() + 1).toString())
+    await dateGroup.getByLabel('Year').fill(date.getFullYear().toString())
+  }
+
+  async shouldShowBedspaceResult(bedspaceReference: string) {
+    await expect(this.page.getByRole('link', { name: `Bedspace reference: ${bedspaceReference}` })).toBeVisible()
+  }
+}

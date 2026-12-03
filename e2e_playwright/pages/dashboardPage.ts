@@ -16,4 +16,8 @@ export class DashboardPage extends BasePage {
   async clickManagePropertiesLink() {
     await this.page.getByRole('link', { name: 'Manage properties, bedspaces, and bookings' }).click()
   }
+
+  async clickSearchBedspacesLink() {
+    await this.page.getByRole('link', { name: 'Search for available bedspaces' }).click()
+  }
 }

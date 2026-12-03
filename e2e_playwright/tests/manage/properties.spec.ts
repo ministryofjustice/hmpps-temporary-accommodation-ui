@@ -6,15 +6,14 @@ import {
   cancelScheduledUnarchiveProperty,
   createProperty,
   editProperty,
-  navigateToProperty,
   scheduleArchiveProperty,
   scheduleUnarchiveProperty,
-  searchForProperty,
   showProperty,
   unarchiveProperty,
+  viewExistingProperty,
   visitListPropertiesPage,
 } from '../../steps/manage'
-import { getProperty } from '../../utils/manage'
+import { getProperty, propertyId } from '../../utils/manage'
 
 test('Create a property', async ({ page, assessor }) => {
   const property = getProperty()
@@ -25,14 +24,8 @@ test('Create a property', async ({ page, assessor }) => {
 })
 
 test('Show a property', async ({ page, assessor }) => {
-  const property = getProperty()
-
   await signIn(page, assessor)
-  await visitListPropertiesPage(page)
-  await createProperty(page, property)
-  await visitListPropertiesPage(page)
-  await searchForProperty(page, property.postcode)
-  await navigateToProperty(page, property)
+  await viewExistingProperty(page, propertyId)
 })
 
 test('Edit a property', async ({ page, assessor }) => {

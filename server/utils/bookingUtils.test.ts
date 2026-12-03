@@ -10,7 +10,7 @@ import {
   cas3ExtensionFactory,
   cas3OverstayFactory,
   personFactory,
-  restrictedPersonFactory,
+  restrictedPersonSummaryFactory,
 } from '../testutils/factories'
 import {
   assessmentRadioItems,
@@ -602,7 +602,7 @@ describe('bookingUtils', () => {
     })
 
     it('returns a radio item for each asssessment summary when the person is a LAO', () => {
-      const person = restrictedPersonFactory.build({
+      const person = restrictedPersonSummaryFactory.build({
         crn: 'ABC123',
       })
 

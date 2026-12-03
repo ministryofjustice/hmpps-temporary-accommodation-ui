@@ -75,13 +75,11 @@ const cas3Api = {
       arrivals: cas3SingleBookingPath.path('arrivals'),
       departures: {
         create: cas3SingleBookingPath.path('departures'),
-        show: cas3SingleBookingPath.path('departures/:departureId'),
       },
       confirmations: cas3SingleBookingPath.path('confirmations'),
       extensions: cas3SingleBookingPath.path('extensions'),
       cancellations: {
         create: cas3SingleBookingPath.path('cancellations'),
-        show: cas3SingleBookingPath.path('cancellations/:cancellationId'),
       },
       overstays: cas3SingleBookingPath.path('overstays'),
       turnarounds: cas3SingleBookingPath.path('turnarounds'),

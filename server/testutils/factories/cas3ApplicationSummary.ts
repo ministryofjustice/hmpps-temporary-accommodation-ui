@@ -3,7 +3,7 @@ import { Factory } from 'fishery'
 import { Cas3ApplicationSummary as ApplicationSummary } from '@approved-premises/api'
 
 import { DateFormats } from '../../utils/dateUtils'
-import { fullPersonFactory as personFactory } from './person'
+import { fullPersonSummaryFactory as personFactory } from './personSummary'
 
 export default Factory.define<ApplicationSummary>(() => ({
   id: faker.string.uuid(),

@@ -3,11 +3,11 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { AssessmentDecision } from './AssessmentDecision';
-import type { FullPerson } from './FullPerson';
+import type { FullPersonSummary } from './FullPersonSummary';
 import type { PersonRisks } from './PersonRisks';
-import type { RestrictedPerson } from './RestrictedPerson';
+import type { RestrictedPersonSummary } from './RestrictedPersonSummary';
 import type { TemporaryAccommodationAssessmentStatus } from './TemporaryAccommodationAssessmentStatus';
-import type { UnknownPerson } from './UnknownPerson';
+import type { UnknownPersonSummary } from './UnknownPersonSummary';
 export type Cas3AssessmentSummary = {
     applicationId: string;
     arrivalDate?: string;
@@ -15,7 +15,7 @@ export type Cas3AssessmentSummary = {
     dateOfInfoRequest?: string;
     decision?: AssessmentDecision;
     id: string;
-    person: (FullPerson | RestrictedPerson | UnknownPerson);
+    person: (FullPersonSummary | RestrictedPersonSummary | UnknownPersonSummary);
     probationDeliveryUnitName?: string;
     risks?: PersonRisks;
     status: TemporaryAccommodationAssessmentStatus;

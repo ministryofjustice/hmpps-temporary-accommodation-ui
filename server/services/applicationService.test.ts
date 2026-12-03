@@ -16,7 +16,7 @@ import { CallConfig } from '../data/restClient'
 import Apply from '../form-pages/apply'
 import Review from '../form-pages/apply/check-your-answers/review'
 import { TasklistPageInterface } from '../form-pages/tasklistPage'
-import { activeOffenceFactory, applicationFactory } from '../testutils/factories'
+import { activeOffenceFactory, applicationFactory, cas3ApplicationSummaryFactory } from '../testutils/factories'
 import { getApplicationSubmissionData, getApplicationUpdateData } from '../utils/applications/getApplicationData'
 
 const FirstPage = jest.fn()
@@ -51,9 +51,9 @@ describe('ApplicationService', () => {
   })
 
   describe('getAllForLoggedInUser', () => {
-    const submittedApplications = applicationFactory.buildList(5, { status: 'submitted' })
-    const inProgressApplications = applicationFactory.buildList(2, { status: 'inProgress' })
-    const rejectedApplications = applicationFactory.buildList(3, { status: 'rejected' })
+    const submittedApplications = cas3ApplicationSummaryFactory.buildList(5, { status: 'submitted' })
+    const inProgressApplications = cas3ApplicationSummaryFactory.buildList(2, { status: 'inProgress' })
+    const rejectedApplications = cas3ApplicationSummaryFactory.buildList(3, { status: 'rejected' })
 
     const applications = [submittedApplications, inProgressApplications, rejectedApplications].flat()
 

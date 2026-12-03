@@ -331,14 +331,10 @@ export const cancelUnarchiveBedspace = async (page: Page, bedspace: Bedspace, op
   await showCancelledUnarchiveBedspacePage.shouldShowBedspaceStatus('Archived')
 }
 
-export const searchForExistingBedspace = async (page: Page, premisesId: string, bedspaceId: string) => {
+export const searchForExistingBedspace = async (page: Page, premisesId: string, bedspaceReference: string) => {
   await ViewPropertyPage.goto(page, premisesId)
   const viewPropertyPage = new ViewPropertyPage(page)
   const pdu = (await viewPropertyPage.getRowTextByLabel('Probation delivery unit').textContent()).trim()
-
-  await ViewBedspacePage.goto(page, premisesId, bedspaceId)
-  const heading = await page.locator('h1').textContent()
-  const bedspaceReference = heading.replace('Bedspace reference:', '').trim()
 
   const dashboardPage = await visitDashboard(page)
   await dashboardPage.clickSearchBedspacesLink()

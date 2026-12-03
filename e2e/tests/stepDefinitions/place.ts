@@ -13,6 +13,8 @@ import DashboardPage from '../../../cypress_shared/pages/temporary-accommodation
 import AssessmentRejectionConfirmPage from '../../../cypress_shared/pages/assess/confirmRejection'
 import { applicationFactory, assessmentFactory, placeContextFactory } from '../../../server/testutils/factories'
 import { DateFormats } from '../../../server/utils/dateUtils'
+import { isFullPerson } from '../../../server/utils/personUtils'
+import paths from '../../../server/paths/temporary-accommodation/manage'
 import { person } from './utils'
 
 import applicationData from '../../../cypress_shared/fixtures/applicationData.json'
@@ -62,11 +64,21 @@ Given('I view the assessment', () => {
   const assessmentListPage = Page.verifyOnPage(AssessmentListPage, 'Unallocated referrals')
   const assessment = getAssessment('unallocated')
 
-  cy.wrap(null).then(() => {
-    try {
-      assessmentListPage.searchByCrnOrName(assessment.application.person.crn, 'unallocated')
+  assessmentListPage.searchByCrnOrName(assessment.application.person.crn, 'unallocated')
+
+  cy.get('body').then($body => {
+    const isListedAsUnallocated = isFullPerson(assessment.application.person)
+      ? $body
+          .find('td')
+          .filter(
+            (_, el) =>
+              el.textContent.indexOf(DateFormats.isoDateToUIDate(assessment.accommodationRequiredFromDate)) !== -1,
+          ).length > 0
+      : $body.find(`a[href*="${paths.assessments.summary({ id: assessment.id })}"]`).length > 0
+
+    if (isListedAsUnallocated) {
       assessmentListPage.clickAssessment(assessment)
-    } catch {
+    } else {
       AssessmentListPage.visit('ready_to_place')
       assessmentListPage.searchByCrnOrName(assessment.application.person.crn, 'ready to place')
       assessmentListPage.clickAssessment(assessment)

@@ -68,13 +68,13 @@ Given('I view the assessment', () => {
         'unallocated',
         assessment.application.person.crn,
       )
-      assessmentListPage.clickAssessment(assessment)
+      assessmentListPage.visitMostRecentAssessment()
     } catch {
       const assessmentListPage = AssessmentListPage.visitSearchedByCrnOrNameSortedByMostRecent(
         'ready_to_place',
         assessment.application.person.crn,
       )
-      assessmentListPage.clickAssessment(assessment)
+      assessmentListPage.visitMostRecentAssessment()
 
       const unallocatedAssesmentSummaryPage = Page.verifyOnPage(AssessmentSummaryPage, {
         ...assessment,
@@ -152,7 +152,7 @@ Given('I view the ready to place assessment', () => {
     assessment.application.person.crn,
   )
 
-  assessmentListPage.clickAssessment(assessment)
+  assessmentListPage.visitMostRecentAssessment()
 })
 
 When('I reject the assessment with the reason other', () => {

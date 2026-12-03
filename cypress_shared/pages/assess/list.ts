@@ -55,6 +55,15 @@ export default class ListPage extends Page {
     }
   }
 
+  visitMostRecentAssessment(): void {
+    cy.get('main table tbody tr')
+      .first()
+      .find('a')
+      .first()
+      .invoke('attr', 'href')
+      .then(href => cy.visit(href))
+  }
+
   shouldShowAssessments(assessments: Array<AssessmentSummary>, checkStatus = false): void {
     assessments.forEach(assessmentSummary => {
       cy.get(`a[href*="${paths.assessments.full({ id: assessmentSummary.id })}"]`)

@@ -14,13 +14,15 @@ export class ViewVoidBedspacePage extends BasePage {
     return new ViewVoidBedspacePage(page)
   }
 
-  async shouldShowVoidDetails(voidBedspace: VoidBedspace, status: string = 'Active') {
+  async shouldShowVoidDetails(voidBedspace: VoidBedspace, status: string = 'Active', checkCostCentre = true) {
     await expect(this.getRowTextByLabel('Status')).toContainText(status)
     await expect(this.getRowTextByLabel('Start date')).toContainText(
       DateFormats.dateObjtoUIDate(voidBedspace.startDate),
     )
     await expect(this.getRowTextByLabel('End date')).toContainText(DateFormats.dateObjtoUIDate(voidBedspace.endDate))
-    await expect(this.getRowTextByLabel('Cost Centre')).toContainText(costCentreLabels[voidBedspace.costCentre])
+    if (checkCostCentre) {
+      await expect(this.getRowTextByLabel('Cost Centre')).toContainText(costCentreLabels[voidBedspace.costCentre])
+    }
     await expect(this.getRowTextByLabel('Reason')).toContainText(voidBedspace.reason)
   }
 

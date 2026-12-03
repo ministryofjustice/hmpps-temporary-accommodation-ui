@@ -1,4 +1,4 @@
-import { Bedspace, Property } from '@temporary-accommodation-ui/e2e'
+import { Bedspace, Property, VoidBedspace } from '@temporary-accommodation-ui/e2e'
 import { fakerEN_GB as faker } from '@faker-js/faker'
 
 export const propertyId = 'f608aea9-52e8-4da0-ae33-f6b484de4dd7'
@@ -29,5 +29,18 @@ export function getBedspace(): Bedspace {
     startDate: new Date(),
     details: [],
     additionalDetails: faker.lorem.sentences(5),
+  }
+}
+
+export function getVoidBedspace(): VoidBedspace {
+  const startDate = new Date()
+  const endDate = new Date(startDate.getTime() + 2 * 24 * 60 * 60 * 1000)
+
+  return {
+    startDate,
+    endDate,
+    costCentre: undefined,
+    reason: undefined,
+    notes: faker.lorem.sentences(3),
   }
 }

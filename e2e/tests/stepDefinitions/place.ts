@@ -59,16 +59,21 @@ Given('I view the list of assessments', () => {
 })
 
 Given('I view the assessment', () => {
-  const assessmentListPage = Page.verifyOnPage(AssessmentListPage, 'Unallocated referrals')
+  Page.verifyOnPage(AssessmentListPage, 'Unallocated referrals')
   const assessment = getAssessment('unallocated')
 
   cy.wrap(null).then(() => {
     try {
-      assessmentListPage.searchByCrnOrName(assessment.application.person.crn, 'unallocated')
+      const assessmentListPage = AssessmentListPage.visitSearchedByCrnOrNameSortedByMostRecent(
+        'unallocated',
+        assessment.application.person.crn,
+      )
       assessmentListPage.clickAssessment(assessment)
     } catch {
-      AssessmentListPage.visit('ready_to_place')
-      assessmentListPage.searchByCrnOrName(assessment.application.person.crn, 'ready to place')
+      const assessmentListPage = AssessmentListPage.visitSearchedByCrnOrNameSortedByMostRecent(
+        'ready_to_place',
+        assessment.application.person.crn,
+      )
       assessmentListPage.clickAssessment(assessment)
 
       const unallocatedAssesmentSummaryPage = Page.verifyOnPage(AssessmentSummaryPage, {
@@ -139,10 +144,13 @@ Given('I view the list of ready to place assessments', () => {
 })
 
 Given('I view the ready to place assessment', () => {
-  const assessmentListPage = Page.verifyOnPage(AssessmentListPage, 'Ready to place referrals')
+  Page.verifyOnPage(AssessmentListPage, 'Ready to place referrals')
   const assessment = getAssessment('ready_to_place')
 
-  assessmentListPage.searchByCrnOrName(assessment.application.person.crn, 'ready to place')
+  const assessmentListPage = AssessmentListPage.visitSearchedByCrnOrNameSortedByMostRecent(
+    'ready_to_place',
+    assessment.application.person.crn,
+  )
 
   assessmentListPage.clickAssessment(assessment)
 })

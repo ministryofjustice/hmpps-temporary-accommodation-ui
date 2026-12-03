@@ -7,6 +7,7 @@ import Page from '../page'
 import type { AssessmentSearchApiStatus } from '../../../server/@types/ui'
 import { supportLink } from '../../../server/utils/phaseBannerUtils'
 import { pathFromStatus } from '../../../server/utils/assessmentUtils'
+import { appendQueryString } from '../../../server/utils/utils'
 
 export default class ListPage extends Page {
   constructor(pageTitle: string) {
@@ -16,17 +17,30 @@ export default class ListPage extends Page {
   static visit(status: AssessmentSearchApiStatus): ListPage {
     cy.visit(pathFromStatus(status))
 
-    let pageTitle = 'Archived referrals'
+    return new ListPage(ListPage.pageTitleForStatus(status))
+  }
 
+  // Searches by CRN/name while sorting by referral received date (most recent first). This is used instead of
+  // searchByCrnOrName when the test needs to find a referral it has just created, because the dev environment's
+  // shared test person accumulates referrals across CI runs, and the default sort (soonest bedspace required date)
+  // can push a newly created referral onto a later page.
+  static visitSearchedByCrnOrNameSortedByMostRecent(status: AssessmentSearchApiStatus, crnOrName: string): ListPage {
+    cy.visit(appendQueryString(pathFromStatus(status), { crnOrName, sortBy: 'createdAt', sortDirection: 'desc' }))
+
+    return new ListPage(ListPage.pageTitleForStatus(status))
+  }
+
+  private static pageTitleForStatus(status: AssessmentSearchApiStatus): string {
     if (status === 'unallocated') {
-      pageTitle = 'Unallocated referrals'
-    } else if (status === 'in_review') {
-      pageTitle = 'In review referrals'
-    } else if (status === 'ready_to_place') {
-      pageTitle = 'Ready to place referrals'
+      return 'Unallocated referrals'
     }
-
-    return new ListPage(pageTitle)
+    if (status === 'in_review') {
+      return 'In review referrals'
+    }
+    if (status === 'ready_to_place') {
+      return 'Ready to place referrals'
+    }
+    return 'Archived referrals'
   }
 
   clickAssessment(assessment: Assessment) {

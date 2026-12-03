@@ -11,6 +11,8 @@ import AssessmentSummaryPage from '../../../cypress_shared/pages/assess/summary'
 import Page from '../../../cypress_shared/pages/page'
 import DashboardPage from '../../../cypress_shared/pages/temporary-accommodation/dashboardPage'
 import AssessmentRejectionConfirmPage from '../../../cypress_shared/pages/assess/confirmRejection'
+import BookingCancellationNewPage from '../../../cypress_shared/pages/temporary-accommodation/manage/bookingCancellationNew'
+import BookingShowPage from '../../../cypress_shared/pages/temporary-accommodation/manage/bookingShow'
 import { applicationFactory, assessmentFactory, placeContextFactory } from '../../../server/testutils/factories'
 import { DateFormats } from '../../../server/utils/dateUtils'
 import { isFullPerson } from '../../../server/utils/personUtils'
@@ -142,6 +144,27 @@ Then('I can place the assessment', () => {
 
     const placeHelper = new PlaceHelper(placeContext, this.premises, this.bedspace)
     placeHelper.completePlace()
+
+    const bookingShowPage = Page.verifyOnPage(BookingShowPage, this.premises, this.bedspace, placeHelper.placedBooking)
+    bookingShowPage.clickCancelBookingButton()
+
+    const bookingCancellationNewPage = Page.verifyOnPage(
+      BookingCancellationNewPage,
+      this.premises,
+      this.bedspace,
+      placeHelper.placedBooking,
+    )
+
+    cy.get('#reason option')
+      .eq(1)
+      .invoke('val')
+      .then(reasonId => {
+        bookingCancellationNewPage.completeForm({
+          date: DateFormats.dateObjToIsoDate(new Date()),
+          reason: reasonId as string,
+          notes: 'Cancelled to free up space for test runs',
+        })
+      })
   })
 })
 

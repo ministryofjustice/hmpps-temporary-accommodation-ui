@@ -32,8 +32,11 @@ test('Show a bedspace', async ({ page, assessor }) => {
 })
 
 test('Search for a bedspace', async ({ page, assessor }) => {
+  const bedspace = getBedspace()
+
   await signIn(page, assessor)
-  await searchForExistingBedspace(page, propertyId, bedspaceId)
+  await createBedspaceForExistingProperty(page, propertyId, bedspace)
+  await searchForExistingBedspace(page, propertyId, bedspace.reference)
 })
 
 test('Edit a bedspace', async ({ page, assessor }) => {

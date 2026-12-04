@@ -56,7 +56,7 @@ test('Show validation errors when editing a void booking with missing details', 
   await signIn(page, assessor)
   await createBedspaceForExistingProperty(page, propertyId, bedspace)
   await createVoidBedspace(page, bedspace, voidBedspace)
-  await attemptEditVoidBedspaceWithMissingDetails(page)
+  await attemptEditVoidBedspaceWithMissingDetails(page, bedspace)
 })
 
 test('Cancel a void booking', async ({ page, assessor }) => {
@@ -66,5 +66,5 @@ test('Cancel a void booking', async ({ page, assessor }) => {
   await signIn(page, assessor)
   await createBedspaceForExistingProperty(page, propertyId, bedspace)
   await createVoidBedspace(page, bedspace, voidBedspace)
-  await cancelVoidBedspace(page, 'Cancelled due to maintenance')
+  await cancelVoidBedspace(page, bedspace, voidBedspace, 'Cancelled due to maintenance')
 })

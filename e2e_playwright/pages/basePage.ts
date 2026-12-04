@@ -43,7 +43,7 @@ export class BasePage {
     const select = this.page.getByLabel(label)
     const selectOptionValues = await this.getSelectOptionValues(select, filterOutOption)
     const optionToSelect = faker.helpers.arrayElement(selectOptionValues)
-    await select.selectOption(optionToSelect)
+    await select.selectOption({ label: optionToSelect })
     return optionToSelect
   }
 

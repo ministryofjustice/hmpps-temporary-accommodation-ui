@@ -381,6 +381,10 @@ export const createVoidBedspace = async (page: Page, bedspace: Bedspace, voidBed
   const isBannerMessageDisplayed = await showVoidBedspacePage.isBannerMessageDisplayed('Void created')
   expect(isBannerMessageDisplayed).toBe(true)
   await showVoidBedspacePage.shouldShowVoidDetails(voidBedspace)
+
+  await showVoidBedspacePage.clickLink('View bedspace')
+  const bedspacePageAfterCreate = await ViewBedspacePage.initialise(page, bedspace.reference)
+  await bedspacePageAfterCreate.shouldShowVoidBedspaceDetails(voidBedspace)
 }
 
 export const attemptCreateVoidBedspaceWithMissingDetails = async (page: Page, bedspace: Bedspace) => {
@@ -401,9 +405,6 @@ export const attemptCreateConflictingVoidBedspace = async (
   bedspace: Bedspace,
   voidBedspace: VoidBedspace,
 ) => {
-  const showVoidBedspacePage = new ViewVoidBedspacePage(page)
-  await showVoidBedspacePage.clickLink('View bedspace')
-
   const showBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
   await showBedspacePage.clickVoidBedspaceLink()
 
@@ -417,7 +418,10 @@ export const attemptCreateConflictingVoidBedspace = async (
 }
 
 export const editVoidBedspace = async (page: Page, bedspace: Bedspace, updatedVoidBedspace: VoidBedspace) => {
-  const showVoidBedspacePage = new ViewVoidBedspacePage(page)
+  const showBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
+  await showBedspacePage.clickViewVoidLink()
+
+  const showVoidBedspacePage = await ViewVoidBedspacePage.initialise(page)
   await showVoidBedspacePage.clickEditVoidLink()
 
   const editVoidBedspacePage = await EditVoidBedspacePage.initialise(page)
@@ -430,20 +434,39 @@ export const editVoidBedspace = async (page: Page, bedspace: Bedspace, updatedVo
   expect(isBannerMessageDisplayed).toBe(true)
   // Cost Centre is excluded here: the API doesn't currently persist costCentre changes made on edit.
   await showUpdatedVoidBedspacePage.shouldShowVoidDetails(updatedVoidBedspace, 'Active', false)
+
+  await showUpdatedVoidBedspacePage.clickLink('View bedspace')
+  const bedspacePageAfterEdit = await ViewBedspacePage.initialise(page, bedspace.reference)
+  await bedspacePageAfterEdit.shouldShowVoidBedspaceDetails(updatedVoidBedspace)
 }
 
-export const attemptEditVoidBedspaceWithMissingDetails = async (page: Page) => {
-  const showVoidBedspacePage = new ViewVoidBedspacePage(page)
+export const attemptEditVoidBedspaceWithMissingDetails = async (page: Page, bedspace: Bedspace) => {
+  const showBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
+  await showBedspacePage.clickViewVoidLink()
+
+  const showVoidBedspacePage = await ViewVoidBedspacePage.initialise(page)
   await showVoidBedspacePage.clickEditVoidLink()
 
   const editVoidBedspacePage = await EditVoidBedspacePage.initialise(page)
   await editVoidBedspacePage.clearForm()
   await editVoidBedspacePage.clickSubmit()
-  await editVoidBedspacePage.shouldShowErrorSummary(['You must enter a start date', 'You must enter an end date'])
+  await editVoidBedspacePage.shouldShowErrorSummary([
+    'You must enter a start date',
+    'You must enter an end date',
+    'You must select a cost centre',
+  ])
 }
 
-export const cancelVoidBedspace = async (page: Page, cancellationNotes: string) => {
-  const showVoidBedspacePage = new ViewVoidBedspacePage(page)
+export const cancelVoidBedspace = async (
+  page: Page,
+  bedspace: Bedspace,
+  voidBedspace: VoidBedspace,
+  cancellationNotes: string,
+) => {
+  const showBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
+  await showBedspacePage.clickViewVoidLink()
+
+  const showVoidBedspacePage = await ViewVoidBedspacePage.initialise(page)
   await showVoidBedspacePage.clickCancelVoidLink()
 
   const cancelVoidBedspacePage = await CancelVoidBedspacePage.initialise(page)
@@ -454,6 +477,6 @@ export const cancelVoidBedspace = async (page: Page, cancellationNotes: string) 
   const isBannerMessageDisplayed =
     await showCancelledVoidBedspacePage.isBannerMessageDisplayed('Void booking cancelled')
   expect(isBannerMessageDisplayed).toBe(true)
-  await showCancelledVoidBedspacePage.shouldShowStatus('Cancelled')
+  await showCancelledVoidBedspacePage.shouldShowVoidDetails(voidBedspace, 'Cancelled', false)
   await showCancelledVoidBedspacePage.shouldShowNotes(cancellationNotes)
 }

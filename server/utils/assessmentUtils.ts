@@ -17,7 +17,7 @@ import {
 } from '../@types/ui'
 import paths from '../paths/temporary-accommodation/manage'
 import { DateFormats } from './dateUtils'
-import { personName } from './personUtils'
+import { isFullPerson, personName } from './personUtils'
 import { addPlaceContext, addPlaceContextFromAssessmentId, createPlaceContext } from './placeUtils'
 import { assertUnreachable } from './utils'
 import { statusName, statusTag } from './assessmentStatusUtils'
@@ -34,6 +34,7 @@ export const assessmentTableRows = (assessmentSummary: AssessmentSummary, showSt
       )}</a><div class="govuk-body govuk-!-margin-bottom-0"> ${assessmentSummary.person.crn}</div>`,
       personName(assessmentSummary.person, ''),
     ),
+    textValue(personTier(assessmentSummary.person)),
     textValue(assessmentSummary.probationDeliveryUnitName),
     dateValue(assessmentSummary.createdAt),
     dateValue(assessmentSummary.arrivalDate),
@@ -45,6 +46,8 @@ export const assessmentTableRows = (assessmentSummary: AssessmentSummary, showSt
 
   return row
 }
+
+const personTier = (person: AssessmentSummary['person']) => (isFullPerson(person) ? person.tier?.tierScore : undefined)
 
 const textValue = (value: string) => {
   return { text: value }
@@ -179,6 +182,7 @@ export const createTableHeadings = (
 ) => {
   const headings = [
     sortHeader('Name / CRN', 'name', currentSortBy, sortIsAscending, href),
+    sortHeader('Tier', 'tier', currentSortBy, sortIsAscending, href),
     sortHeader('PDU (Probation Delivery Unit)', 'probationDeliveryUnitName', currentSortBy, sortIsAscending, href),
     sortHeader('Referral received', 'createdAt', currentSortBy, sortIsAscending, href),
     sortHeader('Bedspace required', 'arrivedAt', currentSortBy, sortIsAscending, href),

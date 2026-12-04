@@ -1,5 +1,5 @@
 import { fakerEN_GB as faker } from '@faker-js/faker'
-import { Locator, Page } from '@playwright/test'
+import { Locator, Page, expect } from '@playwright/test'
 
 export class BasePage {
   constructor(public readonly page: Page) {}
@@ -10,6 +10,12 @@ export class BasePage {
 
   async clickLink(label: string) {
     await this.page.getByRole('link', { name: label }).click()
+  }
+
+  async shouldShowErrorSummary(messages: Array<string>) {
+    const errorSummary = this.page.locator('.govuk-error-summary')
+    await expect(errorSummary).toBeVisible()
+    await Promise.all(messages.map(message => expect(errorSummary).toContainText(message)))
   }
 
   async getElementByClassAndIndex(elementClass: string, elementIndex: number): Promise<Locator> {

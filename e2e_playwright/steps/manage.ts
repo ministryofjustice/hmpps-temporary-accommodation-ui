@@ -1,5 +1,5 @@
 import { Page, expect } from '@playwright/test'
-import { Bedspace, Property } from '@temporary-accommodation-ui/e2e'
+import { Bedspace, Property, VoidBedspace } from '@temporary-accommodation-ui/e2e'
 import { DateFormats } from '../../server/utils/dateUtils'
 import { ListPropertiesPage } from '../pages/manage/listPropertiesPage'
 import { AddPropertyPage } from '../pages/manage/addPropertyPage'
@@ -18,6 +18,10 @@ import { CancelArchiveBedspacePage } from '../pages/manage/cancelArchiveBedspace
 import { CancelUnarchiveBedspacePage } from '../pages/manage/cancelUnarchiveBedspacePage'
 import { CancelUnarchivePropertyPage } from '../pages/manage/cancelUnarchivePropertyPage'
 import { BedspaceSearchPage } from '../pages/manage/bedspaceSearchPage'
+import { AddVoidBedspacePage } from '../pages/manage/addVoidBedspacePage'
+import { EditVoidBedspacePage } from '../pages/manage/editVoidBedspacePage'
+import { ViewVoidBedspacePage } from '../pages/manage/viewVoidBedspacePage'
+import { CancelVoidBedspacePage } from '../pages/manage/cancelVoidBedspacePage'
 import { visitDashboard } from './signIn'
 import { bookedBedspacePropertyId } from '../utils/manage'
 
@@ -363,4 +367,93 @@ export const cancelArchiveBedspace = async (page: Page, bedspace: Bedspace, opti
   )
   expect(isBedspaceOnlyMessageDisplayed || isBedspaceAndPropertyMessageDisplayed).toBe(true)
   await showCancelledArchiveBedspacePage.shouldShowBedspaceStatus('Online')
+}
+
+export const createVoidBedspace = async (page: Page, bedspace: Bedspace, voidBedspace: VoidBedspace) => {
+  const showBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
+  await showBedspacePage.clickVoidBedspaceLink()
+
+  const addVoidBedspacePage = await AddVoidBedspacePage.initialise(page)
+  await addVoidBedspacePage.enterFormDetails(voidBedspace)
+  await addVoidBedspacePage.clickSubmit()
+
+  const showVoidBedspacePage = await ViewVoidBedspacePage.initialise(page)
+  const isBannerMessageDisplayed = await showVoidBedspacePage.isBannerMessageDisplayed('Void created')
+  expect(isBannerMessageDisplayed).toBe(true)
+  await showVoidBedspacePage.shouldShowVoidDetails(voidBedspace)
+}
+
+export const attemptCreateVoidBedspaceWithMissingDetails = async (page: Page, bedspace: Bedspace) => {
+  const showBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
+  await showBedspacePage.clickVoidBedspaceLink()
+
+  const addVoidBedspacePage = await AddVoidBedspacePage.initialise(page)
+  await addVoidBedspacePage.clickSubmit()
+  await addVoidBedspacePage.shouldShowErrorSummary([
+    'You must enter a start date',
+    'You must enter an end date',
+    'You must select a cost centre',
+  ])
+}
+
+export const attemptCreateConflictingVoidBedspace = async (
+  page: Page,
+  bedspace: Bedspace,
+  voidBedspace: VoidBedspace,
+) => {
+  const showVoidBedspacePage = new ViewVoidBedspacePage(page)
+  await showVoidBedspacePage.clickLink('View bedspace')
+
+  const showBedspacePage = await ViewBedspacePage.initialise(page, bedspace.reference)
+  await showBedspacePage.clickVoidBedspaceLink()
+
+  const addVoidBedspacePage = await AddVoidBedspacePage.initialise(page)
+  await addVoidBedspacePage.enterFormDetails({ ...voidBedspace })
+  await addVoidBedspacePage.clickSubmit()
+  await addVoidBedspacePage.shouldShowErrorSummary([
+    'This bedspace is not available for the dates entered',
+    'They conflict with an existing void',
+  ])
+}
+
+export const editVoidBedspace = async (page: Page, bedspace: Bedspace, updatedVoidBedspace: VoidBedspace) => {
+  const showVoidBedspacePage = new ViewVoidBedspacePage(page)
+  await showVoidBedspacePage.clickEditVoidLink()
+
+  const editVoidBedspacePage = await EditVoidBedspacePage.initialise(page)
+  await editVoidBedspacePage.clearForm()
+  await editVoidBedspacePage.enterFormDetails(updatedVoidBedspace)
+  await editVoidBedspacePage.clickSubmit()
+
+  const showUpdatedVoidBedspacePage = await ViewVoidBedspacePage.initialise(page)
+  const isBannerMessageDisplayed = await showUpdatedVoidBedspacePage.isBannerMessageDisplayed('Void booking updated')
+  expect(isBannerMessageDisplayed).toBe(true)
+  // Cost Centre is excluded here: the API doesn't currently persist costCentre changes made on edit.
+  await showUpdatedVoidBedspacePage.shouldShowVoidDetails(updatedVoidBedspace, 'Active', false)
+}
+
+export const attemptEditVoidBedspaceWithMissingDetails = async (page: Page) => {
+  const showVoidBedspacePage = new ViewVoidBedspacePage(page)
+  await showVoidBedspacePage.clickEditVoidLink()
+
+  const editVoidBedspacePage = await EditVoidBedspacePage.initialise(page)
+  await editVoidBedspacePage.clearForm()
+  await editVoidBedspacePage.clickSubmit()
+  await editVoidBedspacePage.shouldShowErrorSummary(['You must enter a start date', 'You must enter an end date'])
+}
+
+export const cancelVoidBedspace = async (page: Page, cancellationNotes: string) => {
+  const showVoidBedspacePage = new ViewVoidBedspacePage(page)
+  await showVoidBedspacePage.clickCancelVoidLink()
+
+  const cancelVoidBedspacePage = await CancelVoidBedspacePage.initialise(page)
+  await cancelVoidBedspacePage.enterCancellationNotes(cancellationNotes)
+  await cancelVoidBedspacePage.clickSubmit()
+
+  const showCancelledVoidBedspacePage = await ViewVoidBedspacePage.initialise(page)
+  const isBannerMessageDisplayed =
+    await showCancelledVoidBedspacePage.isBannerMessageDisplayed('Void booking cancelled')
+  expect(isBannerMessageDisplayed).toBe(true)
+  await showCancelledVoidBedspacePage.shouldShowStatus('Cancelled')
+  await showCancelledVoidBedspacePage.shouldShowNotes(cancellationNotes)
 }

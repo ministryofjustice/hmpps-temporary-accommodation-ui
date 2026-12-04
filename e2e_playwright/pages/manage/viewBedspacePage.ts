@@ -74,6 +74,11 @@ export class ViewBedspacePage extends BasePage {
     await this.page.getByText('Cancel scheduled bedspace online date').click()
   }
 
+  async clickVoidBedspaceLink() {
+    await this.page.getByRole('button').getByText('Actions').click()
+    await this.page.getByText('Void bedspace').click()
+  }
+
   async shouldShowBedspaceStatus(status: string) {
     await expect(this.getRowTextByLabel('Bedspace status')).toContainText(status)
   }

@@ -1,5 +1,5 @@
 import { Page, expect } from '@playwright/test'
-import { Bedspace, Property } from '@temporary-accommodation-ui/e2e'
+import { Bedspace, Property, VoidBedspace } from '@temporary-accommodation-ui/e2e'
 import { BasePage } from '../basePage'
 import { DateFormats } from '../../../server/utils/dateUtils'
 
@@ -81,5 +81,13 @@ export class ViewBedspacePage extends BasePage {
 
   async shouldShowBedspaceStatus(status: string) {
     await expect(this.getRowTextByLabel('Bedspace status')).toContainText(status)
+  }
+
+  async shouldShowVoidBedspaceDetails(voidBedspace: VoidBedspace) {
+    const voidListing = this.page.locator('.lost-bed-listing')
+    await expect(voidListing).toContainText(voidBedspace.reason)
+    await expect(voidListing).toContainText(DateFormats.dateObjtoUIDate(voidBedspace.startDate))
+    await expect(voidListing).toContainText(DateFormats.dateObjtoUIDate(voidBedspace.endDate))
+    await expect(voidListing).toContainText(voidBedspace.notes)
   }
 }

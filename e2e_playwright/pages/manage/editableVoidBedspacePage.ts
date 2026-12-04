@@ -28,6 +28,7 @@ export class EditableVoidBedspacePage extends BasePage {
     await this.clearDateGroup('What is the start date?')
     await this.clearDateGroup('What is the expected end date?')
     await this.page.getByLabel('Please provide further details').clear()
+    await this.clearCostCentre()
   }
 
   private async selectCostCentreAtRandom(): Promise<string> {
@@ -48,5 +49,14 @@ export class EditableVoidBedspacePage extends BasePage {
     await dateGroup.getByLabel('Day').clear()
     await dateGroup.getByLabel('Month').clear()
     await dateGroup.getByLabel('Year').clear()
+  }
+
+  private async clearCostCentre() {
+    const radios = this.page.locator('input[type="radio"][name="costCentre"]')
+    await radios.evaluateAll(elements =>
+      elements.forEach(element => {
+        ;(element as HTMLInputElement).checked = false
+      }),
+    )
   }
 }

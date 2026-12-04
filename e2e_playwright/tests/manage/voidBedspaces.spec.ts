@@ -66,5 +66,5 @@ test('Cancel a void booking', async ({ page, assessor }) => {
   await signIn(page, assessor)
   await createBedspaceForExistingProperty(page, propertyId, bedspace)
   await createVoidBedspace(page, bedspace, voidBedspace)
-  await cancelVoidBedspace(page, 'Cancelled due to maintenance')
+  await cancelVoidBedspace(page, voidBedspace, 'Cancelled due to maintenance')
 })

@@ -24,10 +24,9 @@ export class ViewVoidBedspacePage extends BasePage {
       await expect(this.getRowTextByLabel('Cost Centre')).toContainText(costCentreLabels[voidBedspace.costCentre])
     }
     await expect(this.getRowTextByLabel('Reason')).toContainText(voidBedspace.reason)
-  }
-
-  async shouldShowStatus(status: string) {
-    await expect(this.getRowTextByLabel('Status')).toContainText(status)
+    if (status === 'Active') {
+      await expect(this.getRowTextByLabel('Notes')).toContainText(voidBedspace.notes)
+    }
   }
 
   async shouldShowNotes(notes: string) {

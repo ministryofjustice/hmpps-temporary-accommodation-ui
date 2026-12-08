@@ -9,10 +9,12 @@ import {
 } from '@approved-premises/ui'
 import { ParsedQs } from 'qs'
 import { ReferralHistorySystemNote } from '@approved-premises/api'
+import config from '../../../config'
 import { CallConfig } from '../../../data/restClient'
 import paths from '../../../paths/temporary-accommodation/manage'
-import { AssessmentsService, TimelineService } from '../../../services'
+import { AssessmentsService, PersonService, TimelineService } from '../../../services'
 import {
+  applicationFactory,
   assessmentFactory,
   assessmentSearchParametersFactory,
   assessmentSummaryFactory,
@@ -20,6 +22,8 @@ import {
   probationRegionFactory,
   referenceDataFactory,
   referralHistorySystemNoteFactory,
+  restrictedPersonFactory,
+  risksFactory,
 } from '../../../testutils/factories'
 import * as assessmentUtils from '../../../utils/assessmentUtils'
 import { preservePlaceContext } from '../../../utils/placeUtils'
@@ -49,7 +53,8 @@ describe('AssessmentsController', () => {
 
   const assessmentsService = createMock<AssessmentsService>({})
   const timelineService = createMock<TimelineService>({})
-  const assessmentsController = new AssessmentsController(assessmentsService, timelineService)
+  const personService = createMock<PersonService>({})
+  const assessmentsController = new AssessmentsController(assessmentsService, timelineService, personService)
 
   const actions = [
     {
@@ -315,7 +320,20 @@ describe('AssessmentsController', () => {
   })
 
   describe('full', () => {
-    it('shows a full view of a referral with row actions and updated information', async () => {
+    const risks = risksFactory.build()
+    const originalOasysDisabled = config.flags.oasysDisabled
+
+    beforeEach(() => {
+      config.flags.oasysDisabled = false
+      personService.getRiskProfile.mockReset()
+      personService.getRiskProfile.mockResolvedValue(risks)
+    })
+
+    afterEach(() => {
+      config.flags.oasysDisabled = originalOasysDisabled
+    })
+
+    it('shows a full view of a referral with live risks, row actions and updated information', async () => {
       const assessmentId = 'some-assessment-id'
       const assessment = assessmentFactory.build({ id: assessmentId })
       assessmentsService.findAssessment.mockResolvedValue(assessment)
@@ -326,6 +344,7 @@ describe('AssessmentsController', () => {
 
       expect(response.render).toHaveBeenCalledWith('temporary-accommodation/assessments/full', {
         assessment,
+        risks,
         rowActions: {
           'Release date': [
             {
@@ -348,7 +367,42 @@ describe('AssessmentsController', () => {
         },
       })
       expect(assessmentsService.findAssessment).toHaveBeenCalledWith(callConfig, assessmentId)
+      expect(personService.getRiskProfile).toHaveBeenCalledWith(callConfig, assessment.application.person.crn)
       expect(preservePlaceContext).toHaveBeenCalledWith(request, response, assessmentsService)
+    })
+
+    it('does not fetch live risks if the OASys integration is disabled', async () => {
+      config.flags.oasysDisabled = true
+
+      const assessment = assessmentFactory.build()
+      assessmentsService.findAssessment.mockResolvedValue(assessment)
+      request.params = { id: assessment.id }
+
+      const requestHandler = assessmentsController.full()
+      await requestHandler(request, response, next)
+
+      expect(response.render).toHaveBeenCalledWith(
+        'temporary-accommodation/assessments/full',
+        expect.objectContaining({ assessment, risks: undefined }),
+      )
+      expect(personService.getRiskProfile).not.toHaveBeenCalled()
+    })
+
+    it('does not fetch live risks if the user cannot view the person', async () => {
+      const assessment = assessmentFactory.build({
+        application: applicationFactory.build({ person: restrictedPersonFactory.build() }),
+      })
+      assessmentsService.findAssessment.mockResolvedValue(assessment)
+      request.params = { id: assessment.id }
+
+      const requestHandler = assessmentsController.full()
+      await requestHandler(request, response, next)
+
+      expect(response.render).toHaveBeenCalledWith(
+        'temporary-accommodation/assessments/full',
+        expect.objectContaining({ assessment, risks: undefined }),
+      )
+      expect(personService.getRiskProfile).not.toHaveBeenCalled()
     })
   })
 

@@ -114,6 +114,7 @@ export default class AssessmentsController {
         riskToSelfWarning,
         timelineEvents,
         actions: assessmentActions(assessment),
+        showTier: config.flags.liveRiskDataEnabled,
         errors,
         errorSummary,
         errorTitle,
@@ -154,7 +155,7 @@ export default class AssessmentsController {
       const { person } = assessment.application
 
       const risks =
-        !config.flags.oasysDisabled && isFullPerson(person)
+        config.flags.liveRiskDataEnabled && isFullPerson(person)
           ? await this.personService.getRiskProfile(callConfig, person.crn)
           : undefined
 

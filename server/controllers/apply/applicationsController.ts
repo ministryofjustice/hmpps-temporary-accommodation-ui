@@ -40,9 +40,9 @@ export default class ApplicationsController {
       const application = await this.applicationService.getApplicationFromSessionOrAPI(callConfig, req)
       const taskList = new TasklistService(application)
 
-      const risks = config.flags.oasysDisabled
-        ? undefined
-        : await this.personService.getRiskProfile(callConfig, application.person.crn)
+      const risks = config.flags.liveRiskDataEnabled
+        ? await this.personService.getRiskProfile(callConfig, application.person.crn)
+        : application.risks
 
       const { errors, errorSummary, userInput } = fetchErrorsAndUserInput(req)
 

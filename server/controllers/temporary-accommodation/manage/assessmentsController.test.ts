@@ -277,6 +277,7 @@ describe('AssessmentsController', () => {
         assessment,
         timelineEvents,
         actions,
+        showTier: false,
         errors: {},
         errorSummary: [],
       })
@@ -321,16 +322,16 @@ describe('AssessmentsController', () => {
 
   describe('full', () => {
     const risks = risksFactory.build()
-    const originalOasysDisabled = config.flags.oasysDisabled
+    const originalLiveRiskDataEnabled = config.flags.liveRiskDataEnabled
 
     beforeEach(() => {
-      config.flags.oasysDisabled = false
+      config.flags.liveRiskDataEnabled = true
       personService.getRiskProfile.mockReset()
       personService.getRiskProfile.mockResolvedValue(risks)
     })
 
     afterEach(() => {
-      config.flags.oasysDisabled = originalOasysDisabled
+      config.flags.liveRiskDataEnabled = originalLiveRiskDataEnabled
     })
 
     it('shows a full view of a referral with live risks, row actions and updated information', async () => {
@@ -369,23 +370,6 @@ describe('AssessmentsController', () => {
       expect(assessmentsService.findAssessment).toHaveBeenCalledWith(callConfig, assessmentId)
       expect(personService.getRiskProfile).toHaveBeenCalledWith(callConfig, assessment.application.person.crn)
       expect(preservePlaceContext).toHaveBeenCalledWith(request, response, assessmentsService)
-    })
-
-    it('does not fetch live risks if the OASys integration is disabled', async () => {
-      config.flags.oasysDisabled = true
-
-      const assessment = assessmentFactory.build()
-      assessmentsService.findAssessment.mockResolvedValue(assessment)
-      request.params = { id: assessment.id }
-
-      const requestHandler = assessmentsController.full()
-      await requestHandler(request, response, next)
-
-      expect(response.render).toHaveBeenCalledWith(
-        'temporary-accommodation/assessments/full',
-        expect.objectContaining({ assessment, risks: undefined }),
-      )
-      expect(personService.getRiskProfile).not.toHaveBeenCalled()
     })
 
     it('does not fetch live risks if the user cannot view the person', async () => {

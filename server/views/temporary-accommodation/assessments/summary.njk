@@ -58,7 +58,7 @@
 
   <div class="govuk-grid-row govuk-!-margin-top-4">
     <div class="govuk-grid-column-two-thirds-from-desktop">
-      {{ personDetails({person: assessment.application.person, headingLevel: 2, showTier: true }) }}
+      {{ personDetails({person: assessment.application.person, headingLevel: 2, showTier: showTier }) }}
       {% if riskToSelfWarning %}
         {{
           govukInsetText({

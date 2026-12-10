@@ -2,7 +2,7 @@
 
 {# params - Type of Object - Description #}
 {# person - Object - Contains key/value pairs of values describing the person details are for. Data is from API. #}
-{# showTier - Boolean - Adds a Tier row, which is left blank if the person's tier is not available. #}
+{# showTier - Boolean - Adds a Tier row if the person's tier is available. #}
 {# headingLevel - Number - Used to define which heading level is appropriate in context of where this component is used. 1-6    #}
 
 {% macro personDetails(params) %}
@@ -95,24 +95,17 @@
         value: {
           text: params.person.prisonName
         }
+      },
+      {
+        key: {
+          text: "Tier"
+        },
+        value: {
+          text: params.person.tier.tierScore if isFullPerson(params.person) and params.showTier else undefined
+        }
       }
     ] | removeBlankSummaryListItems)
   %}
-
-  {% if params.showTier %}
-    {%
-      set rows = rows.concat([
-        {
-          key: {
-            text: "Tier"
-          },
-          value: {
-            text: params.person.tier.tierScore if isFullPerson(params.person) else undefined
-          }
-        }
-      ])
-    %}
-  {% endif %}
 
   {{
     govukSummaryList({

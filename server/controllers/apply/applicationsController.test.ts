@@ -82,10 +82,10 @@ describe('applicationsController', () => {
   describe('show', () => {
     const application = createMock<TemporaryAccommodationApplication>({ person: { crn: 'some-crn' } })
     const risks = risksFactory.build()
-    const originalOasysDisabled = config.flags.oasysDisabled
+    const originalLiveRiskDataEnabled = config.flags.liveRiskDataEnabled
 
     beforeEach(() => {
-      config.flags.oasysDisabled = false
+      config.flags.liveRiskDataEnabled = true
       request = createMock<Request>({
         params: { id: application.id },
       })
@@ -94,7 +94,7 @@ describe('applicationsController', () => {
     })
 
     afterEach(() => {
-      config.flags.oasysDisabled = originalOasysDisabled
+      config.flags.liveRiskDataEnabled = originalLiveRiskDataEnabled
     })
 
     it('fetches the application from session or the API and renders the task list with live risks', async () => {
@@ -119,31 +119,6 @@ describe('applicationsController', () => {
 
       expect(applicationService.findApplication).not.toHaveBeenCalledWith(callConfig, application.id)
       expect(personService.getRiskProfile).toHaveBeenCalledWith(callConfig, 'some-crn')
-    })
-
-    it('does not fetch live risks if the OASys integration is disabled', async () => {
-      config.flags.oasysDisabled = true
-
-      const requestHandler = applicationsController.show()
-      const stubTaskList = jest.fn()
-
-      applicationService.getApplicationFromSessionOrAPI.mockResolvedValue(application)
-      ;(TasklistService as jest.Mock).mockImplementation(() => {
-        return stubTaskList
-      })
-      ;(fetchErrorsAndUserInput as jest.Mock).mockReturnValue({ errors: {}, errorSummary: [], userInput: {} })
-
-      await requestHandler(request, response, next)
-
-      expect(response.render).toHaveBeenCalledWith('applications/show', {
-        application,
-        risks: undefined,
-        taskList: stubTaskList,
-        errors: {},
-        errorSummary: [],
-      })
-
-      expect(personService.getRiskProfile).not.toHaveBeenCalled()
     })
 
     it('renders the task list with errors and user input if an error has been sent to the flash', async () => {

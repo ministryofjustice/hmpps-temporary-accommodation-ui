@@ -159,7 +159,7 @@
     "express": "^4.22.1",
     "express-prom-bundle": "^6.5.0",
     "express-session": "^1.18.1",
-    "fflate": "^0.8.3",
+    "fflate": "^0.8.4",
     "fishery": "^2.2.2",
     "govuk-frontend": "^5.7.1",
     "helmet": "^7.0.0",

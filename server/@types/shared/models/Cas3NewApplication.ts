@@ -7,6 +7,7 @@ export type Cas3NewApplication = {
     crn: string;
     deliusEventNumber?: string;
     offenceId?: string;
+    referralContext?: string;
     referredBy?: string;
 };
 

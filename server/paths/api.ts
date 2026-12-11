@@ -132,6 +132,7 @@ export default {
     adjudications: personPath.path('adjudications'),
     acctAlerts: personPath.path('acct-alerts'),
     offences: personPath.path('offences'),
+    riskProfile: cas3PersonPath.path('risk-profile'),
     oasys: {
       riskManagement: cas3OasysPath.path('riskManagement'),
     },

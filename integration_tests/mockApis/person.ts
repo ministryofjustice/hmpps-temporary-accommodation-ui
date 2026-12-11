@@ -52,7 +52,7 @@ export default {
     stubFor({
       request: {
         method: 'GET',
-        url: `/people/${args.person.crn}/risks`,
+        url: paths.people.riskProfile({ crn: args.person.crn }),
       },
       response: {
         status: 200,

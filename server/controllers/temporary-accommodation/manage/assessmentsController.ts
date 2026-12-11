@@ -10,6 +10,7 @@ import {
   Cas3AssessmentRejection,
   Cas3ReferralHistoryUserNote as NewNote,
 } from '../../../@types/shared'
+import config from '../../../config'
 import paths from '../../../paths/temporary-accommodation/manage'
 import AssessmentsService from '../../../services/assessmentsService'
 import {
@@ -22,13 +23,14 @@ import {
   referralRejectionReasonIsOther,
   statusChangeMessage,
 } from '../../../utils/assessmentUtils'
+import { isFullPerson } from '../../../utils/personUtils'
 import { preservePlaceContext } from '../../../utils/placeUtils'
 import extractCallConfig from '../../../utils/restUtils'
 import { appendQueryString, notFound } from '../../../utils/utils'
 import { catchValidationErrorOrPropogate, fetchErrorsAndUserInput, insertGenericError } from '../../../utils/validation'
 import { pagination } from '../../../utils/pagination'
 import { DateFormats, dateExists } from '../../../utils/dateUtils'
-import { TimelineService } from '../../../services'
+import { PersonService, TimelineService } from '../../../services'
 import getSummaryDataFromApplication from '../../../utils/applications/getSummaryDataFromApplication'
 
 export const confirmationPageContent: Record<AssessmentUpdateStatus, { title: string; text: string }> = {
@@ -59,6 +61,7 @@ export default class AssessmentsController {
   constructor(
     private readonly assessmentsService: AssessmentsService,
     private readonly timelineService: TimelineService,
+    private readonly personService: PersonService,
   ) {}
 
   list(status: AssessmentSearchApiStatus): RequestHandler {
@@ -111,6 +114,7 @@ export default class AssessmentsController {
         riskToSelfWarning,
         timelineEvents,
         actions: assessmentActions(assessment),
+        showTier: config.flags.liveRiskDataEnabled,
         errors,
         errorSummary,
         errorTitle,
@@ -148,8 +152,16 @@ export default class AssessmentsController {
         'Accommodation required from date': DateFormats.isoDateToUIDate(assessment.accommodationRequiredFromDate),
       }
 
+      const { person } = assessment.application
+
+      const risks =
+        config.flags.liveRiskDataEnabled && isFullPerson(person)
+          ? await this.personService.getRiskProfile(callConfig, person.crn)
+          : undefined
+
       return res.render('temporary-accommodation/assessments/full', {
         assessment,
+        risks,
         rowActions,
         updatedResponses,
       })

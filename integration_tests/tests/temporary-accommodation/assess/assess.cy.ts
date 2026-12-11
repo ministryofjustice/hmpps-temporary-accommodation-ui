@@ -10,15 +10,21 @@ import Page from '../../../../cypress_shared/pages/page'
 import DashboardPage from '../../../../cypress_shared/pages/temporary-accommodation/dashboardPage'
 import { setupTestUser } from '../../../../cypress_shared/utils/setupTestUser'
 import {
+  applicationFactory,
   assessmentFactory,
   assessmentSummaryFactory,
   cas3ReferralHistoryUserNoteFactory,
+  personFactory,
+  risksFactory,
+  tierDtoFactory,
+  tierEnvelopeFactory,
   timelineEventsFactory,
 } from '../../../../server/testutils/factories'
 import { MockPagination } from '../../../mockApis/bookingSearch'
 import AssessmentRejectionConfirmPage from '../../../../cypress_shared/pages/assess/confirmRejection'
 import ChangeDatePage from '../../../../cypress_shared/pages/assess/changeDate'
 import { DateFormats } from '../../../../server/utils/dateUtils'
+import { mapApiPersonRisksForUi } from '../../../../server/utils/utils'
 
 const pagination: MockPagination = {
   totalResults: 23,
@@ -423,7 +429,15 @@ context('Apply', () => {
 
       it('shows the full assessment', () => {
         cy.fixture('applicationTranslatedDocument.json').then(applicationTranslatedDocument => {
-          const assessment = assessmentFactory.build({ status: 'unallocated' })
+          const person = personFactory.build({ tier: tierDtoFactory.build() })
+          const assessment = assessmentFactory.build({
+            status: 'unallocated',
+            application: applicationFactory.build({ person }),
+          })
+          const risks = risksFactory.retrived().build({
+            crn: person.crn,
+            tier: tierEnvelopeFactory.build({ status: 'retrieved', value: { level: 'A3' } }),
+          })
           const timeline = timelineEventsFactory.build()
 
           assessment.application.document = applicationTranslatedDocument
@@ -436,6 +450,7 @@ context('Apply', () => {
 
           cy.task('stubAssessments', { data: assessmentSummary })
           cy.task('stubFindAssessment', assessment)
+          cy.task('stubPersonRisks', { person, risks })
           cy.task('stubAssessmentReferralHistoryGet', {
             assessment,
             referralNotes: timeline.events,
@@ -464,6 +479,9 @@ context('Apply', () => {
             'Accommodation required from date': DateFormats.isoDateToUIDate(assessment.accommodationRequiredFromDate),
           }
           assessmentFullPage.shouldShowAssessment(applicationTranslatedDocument, updatedResponses)
+
+          // And I can see the live risk widgets
+          assessmentFullPage.shouldShowRiskWidgets(mapApiPersonRisksForUi(risks))
         })
       })
 
@@ -533,6 +551,7 @@ context('Apply', () => {
           const timeline = timelineEventsFactory.build()
 
           cy.task('stubFindAssessment', assessment)
+          cy.task('stubPersonRisks', { person: assessment.application.person, risks: risksFactory.build() })
           cy.task('stubUpdateAssessment', assessment)
 
           cy.task('stubAssessmentReferralHistoryGet', {
@@ -569,6 +588,7 @@ context('Apply', () => {
           const timeline = timelineEventsFactory.build()
 
           cy.task('stubFindAssessment', assessment)
+          cy.task('stubPersonRisks', { person: assessment.application.person, risks: risksFactory.build() })
           cy.task('stubUpdateAssessment', assessment)
 
           cy.task('stubAssessmentReferralHistoryGet', {

@@ -10,6 +10,7 @@ import {
   oasysRiskManagementFactory,
   personFactory,
   prisonCaseNotesFactory,
+  risksFactory,
 } from '../testutils/factories'
 import PersonService, { OasysNotFoundError } from './personService'
 import { SanitisedError } from '../sanitisedError'
@@ -100,6 +101,21 @@ describe('PersonService', () => {
 
       expect(personClientFactory).toHaveBeenCalledWith(callConfig)
       expect(personClient.acctAlerts).toHaveBeenCalledWith('crn')
+    })
+  })
+
+  describe('getRiskProfile', () => {
+    it("on success returns the person's risk profile given their CRN", async () => {
+      const risks = risksFactory.build()
+
+      personClient.riskProfile.mockResolvedValue(risks)
+
+      const result = await service.getRiskProfile(callConfig, 'crn')
+
+      expect(result).toEqual(risks)
+
+      expect(personClientFactory).toHaveBeenCalledWith(callConfig)
+      expect(personClient.riskProfile).toHaveBeenCalledWith('crn')
     })
   })
 

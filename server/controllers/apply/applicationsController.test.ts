@@ -10,10 +10,12 @@ import {
   applicationFactory,
   personFactory,
   referralHistorySystemNoteFactory,
+  risksFactory,
 } from '../../testutils/factories'
 import { catchValidationErrorOrPropogate, fetchErrorsAndUserInput, insertGenericError } from '../../utils/validation'
 import ApplicationsController from './applicationsController'
 
+import config from '../../config'
 import { CallConfig } from '../../data/restClient'
 import paths from '../../paths/apply'
 import { firstPageOfApplicationJourney, getResponses } from '../../utils/applicationUtils'
@@ -79,14 +81,23 @@ describe('applicationsController', () => {
 
   describe('show', () => {
     const application = createMock<TemporaryAccommodationApplication>({ person: { crn: 'some-crn' } })
+    const risks = risksFactory.build()
+    const originalLiveRiskDataEnabled = config.flags.liveRiskDataEnabled
 
     beforeEach(() => {
+      config.flags.liveRiskDataEnabled = true
       request = createMock<Request>({
         params: { id: application.id },
       })
+      personService.getRiskProfile.mockReset()
+      personService.getRiskProfile.mockResolvedValue(risks)
     })
 
-    it('fetches the application from session or the API and renders the task list', async () => {
+    afterEach(() => {
+      config.flags.liveRiskDataEnabled = originalLiveRiskDataEnabled
+    })
+
+    it('fetches the application from session or the API and renders the task list with live risks', async () => {
       const requestHandler = applicationsController.show()
       const stubTaskList = jest.fn()
 
@@ -100,12 +111,14 @@ describe('applicationsController', () => {
 
       expect(response.render).toHaveBeenCalledWith('applications/show', {
         application,
+        risks,
         taskList: stubTaskList,
         errors: {},
         errorSummary: [],
       })
 
       expect(applicationService.findApplication).not.toHaveBeenCalledWith(callConfig, application.id)
+      expect(personService.getRiskProfile).toHaveBeenCalledWith(callConfig, 'some-crn')
     })
 
     it('renders the task list with errors and user input if an error has been sent to the flash', async () => {
@@ -123,6 +136,7 @@ describe('applicationsController', () => {
 
       expect(response.render).toHaveBeenCalledWith('applications/show', {
         application,
+        risks,
         taskList: stubTaskList,
         errors: errorsAndUserInput.errors,
         errorSummary: errorsAndUserInput.errorSummary,

@@ -33,7 +33,5 @@ generic-service:
     AUDIT_SQS_QUEUE_URL: ""
     AUDIT_SQS_QUEUE_NAME: ""
 
-  allowlist: null
-
 generic-prometheus-alerts:
   targetApplication: hmpps-temporary-accommodation-ui

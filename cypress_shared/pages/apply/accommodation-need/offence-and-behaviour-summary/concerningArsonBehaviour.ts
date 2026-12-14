@@ -6,7 +6,7 @@ import { personName } from '../../../../../server/utils/personUtils'
 export default class ConcerningArsonBehaviourPage extends ApplyPage {
   constructor(application: TemporaryAccommodationApplication) {
     super(
-      `Are there concerns about arson for ${personName(application.person)}?`,
+      `Does ${personName(application.person)} pose an arson risk?`,
       application,
       'offence-and-behaviour-summary',
       'concerning-arson-behaviour',

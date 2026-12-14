@@ -1,4 +1,5 @@
 import { applicationFactory } from '../../../../testutils/factories'
+import { personName } from '../../../../utils/personUtils'
 import { itShouldHaveNextValue, itShouldHavePreviousValue } from '../../../shared-examples'
 import ConcerningArsonBehaviour from './concerningArsonBehaviour'
 
@@ -18,6 +19,12 @@ describe('ConcerningArsonBehaviour', () => {
     })
   })
 
+  it('asks whether the person poses an arson risk', () => {
+    const page = new ConcerningArsonBehaviour(body, application)
+
+    expect(page.title).toEqual(`Does ${personName(application.person)} pose an arson risk?`)
+  })
+
   itShouldHavePreviousValue(new ConcerningArsonBehaviour({}, application), 'history-of-arson-offence')
   itShouldHaveNextValue(new ConcerningArsonBehaviour({}, application), '')
 
@@ -30,7 +37,7 @@ describe('ConcerningArsonBehaviour', () => {
     it('returns an error if the arson behaviour concerns field is not populated', () => {
       const page = new ConcerningArsonBehaviour({ ...body, concerningArsonBehaviour: undefined }, application)
       expect(page.errors()).toEqual({
-        concerningArsonBehaviour: 'Select yes if there are concerns about arson for the person',
+        concerningArsonBehaviour: 'Select yes if the person poses an arson risk',
       })
     })
 
@@ -53,14 +60,14 @@ describe('ConcerningArsonBehaviour', () => {
     it('returns a translated version of the response with the details', () => {
       const page = new ConcerningArsonBehaviour(body, application)
       expect(page.response()).toEqual({
-        'Are there concerns about arson for the person?': 'Yes - Details',
+        'Does the person pose an arson risk?': 'Yes - Details',
       })
     })
 
     it('returns a translated version of the response without the details if answered no', () => {
       const page = new ConcerningArsonBehaviour({ concerningArsonBehaviour: 'no' as const }, application)
       expect(page.response()).toEqual({
-        'Are there concerns about arson for the person?': 'No',
+        'Does the person pose an arson risk?': 'No',
       })
     })
   })

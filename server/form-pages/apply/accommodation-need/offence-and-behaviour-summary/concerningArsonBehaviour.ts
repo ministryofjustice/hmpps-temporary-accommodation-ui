@@ -16,13 +16,13 @@ type ConcerningArsonBehaviourBody = {
 export default class ConcerningArsonBehaviour implements TasklistPage {
   title: string
 
-  htmlDocumentTitle = 'Are there concerns about arson for the person?'
+  htmlDocumentTitle = 'Does the person pose an arson risk?'
 
   constructor(
     readonly body: Partial<ConcerningArsonBehaviourBody>,
     readonly application: Application,
   ) {
-    this.title = `Are there concerns about arson for ${personName(application.person)}?`
+    this.title = `Does ${personName(application.person)} pose an arson risk?`
   }
 
   response() {
@@ -46,7 +46,7 @@ export default class ConcerningArsonBehaviour implements TasklistPage {
     const errors: TaskListErrors<this> = {}
 
     if (!this.body.concerningArsonBehaviour) {
-      errors.concerningArsonBehaviour = 'Select yes if there are concerns about arson for the person'
+      errors.concerningArsonBehaviour = 'Select yes if the person poses an arson risk'
     }
     if (this.body.concerningArsonBehaviour === 'yes' && !this.body.concerningArsonBehaviourDetail) {
       errors.concerningArsonBehaviourDetail = "Enter details about the person's behaviour around arson"

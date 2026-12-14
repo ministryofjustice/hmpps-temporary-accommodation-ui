@@ -29,7 +29,7 @@
               "Has the person ever been convicted of arson?": "No"
             },
             {
-              "Are there concerns about arson for the person?": "Yes - Arson behaviour concerns details"
+              "Does the person pose an arson risk?": "Yes - Arson behaviour concerns details"
             }
           ]
         },

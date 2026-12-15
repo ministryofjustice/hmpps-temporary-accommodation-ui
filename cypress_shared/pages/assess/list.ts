@@ -52,15 +52,18 @@ export default class ListPage extends Page {
             .contains(personName(assessmentSummary.person, 'Limited access offender'))
             .parent()
             .contains(assessmentSummary.person.crn)
-          cy.get('td').eq(0).contains(assessmentSummary.probationDeliveryUnitName)
-          cy.get('td').eq(1).contains(DateFormats.isoDateToUIDate(assessmentSummary.createdAt))
+          if (isFullPerson(assessmentSummary.person) && assessmentSummary.person.tier) {
+            cy.get('td').eq(0).contains(assessmentSummary.person.tier.tierScore)
+          }
+          cy.get('td').eq(1).contains(assessmentSummary.probationDeliveryUnitName)
+          cy.get('td').eq(2).contains(DateFormats.isoDateToUIDate(assessmentSummary.createdAt))
           cy.get('td')
-            .eq(2)
+            .eq(3)
             .contains(
               assessmentSummary?.arrivalDate ? DateFormats.isoDateToUIDate(assessmentSummary?.arrivalDate) : 'N/A',
             )
           if (checkStatus) {
-            cy.get('td').eq(3).contains(statusName(assessmentSummary.status))
+            cy.get('td').eq(4).contains(statusName(assessmentSummary.status))
           }
         })
     })

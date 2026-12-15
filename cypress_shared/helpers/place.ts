@@ -44,6 +44,10 @@ export default class PlaceHelper {
 
   private readonly lostBeds: Array<Cas3VoidBedspace>
 
+  get placedBooking(): Cas3Booking {
+    return this.booking
+  }
+
   constructor(
     private readonly placeContext: NonNullable<PlaceContext>,
     private readonly premises: Cas3Premises,

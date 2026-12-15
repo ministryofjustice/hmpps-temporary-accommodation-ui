@@ -7,6 +7,7 @@ import {
   oasysRiskManagementFactory,
   personFactory,
   prisonCaseNotesFactory,
+  risksFactory,
 } from '../testutils/factories'
 import PersonClient from './personClient'
 import { CallConfig } from './restClient'
@@ -128,6 +129,33 @@ describeClient('PersonClient', provider => {
 
       const result = await personClient.acctAlerts(crn)
       expect(result).toEqual(acctAlerts)
+    })
+  })
+
+  describe('riskProfile', () => {
+    it('should return the risk profile for a person', async () => {
+      const crn = 'crn'
+      const risks = risksFactory.build({ crn })
+
+      await provider.addInteraction({
+        state: 'Risk profile exists for person',
+        uponReceiving: 'a request for a risk profile',
+        withRequest: {
+          method: 'GET',
+          path: paths.people.riskProfile({ crn }),
+          headers: {
+            authorization: `Bearer ${callConfig.token}`,
+          },
+        },
+        willRespondWith: {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+          body: risks,
+        },
+      })
+
+      const result = await personClient.riskProfile(crn)
+      expect(result).toEqual(risks)
     })
   })
 

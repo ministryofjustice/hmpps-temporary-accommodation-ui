@@ -1,6 +1,6 @@
 import { ListPage, TaskListPage } from '../../../cypress_shared/pages/apply'
 import { setupTestUser } from '../../../cypress_shared/utils/setupTestUser'
-import { applicationFactory } from '../../../server/testutils/factories'
+import { applicationFactory, risksFactory } from '../../../server/testutils/factories'
 import Page from '../../../cypress_shared/pages/page'
 import DeletePage from '../../../cypress_shared/pages/apply/deletePage'
 
@@ -16,6 +16,7 @@ context('Delete application', () => {
 
     cy.task('stubApplications', inProgressApplications)
     cy.task('stubApplicationGet', { application: firstApplication })
+    cy.task('stubPersonRisks', { person: firstApplication.person, risks: risksFactory.build() })
     cy.task('stubApplicationDelete', { application: firstApplication })
 
     cy.signIn()

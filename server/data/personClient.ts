@@ -5,6 +5,7 @@ import type {
   Cas3OASysGroup,
   Person,
   PersonAcctAlert,
+  PersonRisks,
   PrisonCaseNote,
 } from '@approved-premises/api'
 
@@ -42,6 +43,10 @@ export default class PersonClient {
 
   async offences(crn: string) {
     return this.restClient.get<Array<ActiveOffence>>({ path: paths.people.offences({ crn: crn.trim() }) })
+  }
+
+  async riskProfile(crn: string) {
+    return this.restClient.get<PersonRisks>({ path: paths.people.riskProfile({ crn: crn.trim() }) })
   }
 
   async oasysRiskManagement(crn: string, suitabilityStrategy: Cas3OASysAssessmentSuitabilityStrategyDto) {

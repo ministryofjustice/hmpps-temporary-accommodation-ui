@@ -60,6 +60,7 @@ export default {
     bookingOverstayEnabled: get('BOOKING_OVERSTAY_ENABLED', 'false') === 'true',
     plannedMaintenance: get('PLANNED_MAINTENANCE_BANNER', 'false') === 'true',
     oasysSixMonthRuleDisabled: get('OASYS_SIX_MONTH_RULE_DISABLED', 'false') === 'true',
+    liveRiskDataEnabled: get('LIVE_RISK_DATA_ENABLED', 'false') === 'true',
   },
   environment,
   sentry: {

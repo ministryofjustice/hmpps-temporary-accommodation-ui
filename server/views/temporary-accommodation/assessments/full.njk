@@ -1,6 +1,7 @@
 {%- from "moj/components/identity-bar/macro.njk" import mojIdentityBar -%}
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 {%- from "govuk/components/summary-list/macro.njk" import govukSummaryList -%}
+{% from "../../components/riskWidgets/macro.njk" import widgets %}
 {% extends "../../partials/layout.njk" %}
 {% set pageTitle = "The person's referral - " + applicationName %}
 {% set mainClasses = "app-container govuk-body" %}
@@ -41,5 +42,11 @@
         {% endfor %}
       {% endfor %}
     </div>
+
+    {% if risks %}
+      <div class="govuk-grid-column-one-third-from-desktop">
+        {{ widgets(risks | mapApiPersonRisksForUi) }}
+      </div>
+    {% endif %}
   </div>
 {% endblock %}

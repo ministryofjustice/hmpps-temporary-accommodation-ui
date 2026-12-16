@@ -15,7 +15,6 @@ import {
   viewReadyToPlaceAssessment,
 } from '../../steps/assess'
 
-
 test.describe.serial('Place or reject a referral', () => {
   test('Booking a bedspace from an assessment', async ({ page, assessor }) => {
     await signIn(page, assessor)

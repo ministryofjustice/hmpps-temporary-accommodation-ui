@@ -53,7 +53,6 @@ export class PlacementConsiderationsTask extends ApplyFormPage {
     await this.checkRadio('safetyPlanCompleted', roshLevel.safetyPlanCompleted)
     await this.clickSubmitButton()
 
-
     const riskManagementTextAreas = await this.page.locator('textarea[name^="riskManagementAnswers"]').all()
     for (const textarea of riskManagementTextAreas) {
       // eslint-disable-next-line no-await-in-loop

@@ -25,4 +25,17 @@ export class BedspaceSearchPage extends BasePage {
   async shouldShowBedspaceResult(bedspaceReference: string) {
     await expect(this.page.getByRole('link', { name: `Bedspace reference: ${bedspaceReference}` })).toBeVisible()
   }
+
+  async clickBedspaceResult(bedspaceReference: string) {
+    await this.page.getByRole('link', { name: `Bedspace reference: ${bedspaceReference}` }).click()
+  }
+
+  async getFirstResultReference(): Promise<string> {
+    const heading = await this.page.locator('.result-card').first().locator('h2').textContent()
+    return heading.replace('PDU:', '').split('Bedspace reference:').pop().trim()
+  }
+
+  async clickFirstResult() {
+    await this.page.locator('.result-card').first().locator('h2 a').click()
+  }
 }

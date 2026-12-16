@@ -1,0 +1,134 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
+{% from "../../../partials/showErrorSummary.njk" import showErrorSummary %}
+
+{% extends "../../../partials/layout.njk" %}
+
+{% set pageTitle = "Eligibility exception for a Transitional accommodation (CAS3) placement
+- " + applicationName %}
+{% set mainClasses = "app-container govuk-body" %}
+
+{% block beforeContent %}
+    {{ govukBackLink({
+    text: "Back",
+href: paths.applications.newOverride() ~ "?" ~ toQueryString({
+  crn: crn
+})
+    }) }}
+{% endblock %}
+
+{% block content %}
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+          {{ showErrorSummary(errorSummary) }}
+
+            <form action="{{ paths.applications.overrideReason() }}" method="post">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}"/>
+                <input type="hidden" name="crn" value="{{ crn }}"/>
+
+                <h1 class="govuk-heading-l">Eligibility exception for a Transitional accommodation {{ applicationName }}
+                    placement
+                </h1>
+
+                {{ govukSummaryList({
+                rows: [
+                    {
+                    key: { text: "Name" },
+                    value: { text: person.name }
+                    },
+                    {
+                    key: { text: "Date of birth" },
+                    value: { text: formatDate(person.dateOfBirth) }
+                    },
+                    {
+                    key: { text: "CRN" },
+                    value: { text: person.crn }
+                    },
+                    {
+                    key: { text: "Prison number" },
+                    value: { text: person.nomsNumber }
+                    }
+                ]
+                }) }}
+
+                <div class="govuk-inset-text guidance-panel">
+                    <p>
+                        Your answers will be included as part of the application assessment. They will also be used for
+                        reporting on {{ applicationName }} referrals.
+                    </p>
+                </div>
+
+                    {{ govukRadios({
+                      fieldset: {
+                        legend: {
+                          text: "Why are you applying for a CAS3 placement?",
+                          isPageHeading: true,
+                          classes: "govuk-fieldset__legend--m"
+                        }
+                      },
+                    name: "overrideReason",
+                    items: [
+                    {
+                    value: "femaleEarlyReferral",
+                    text: "Women's early referral exception"
+                    },
+                    {
+                    value: "accommodationChange",
+                    text: "Change in planned accommodation"
+                    },
+                    { divider: "or" },
+                    {
+                    value: "other",
+                    text: "Other"
+                    }
+                    ],
+                    value: userInput.overrideReason,
+                    errorMessage:  errors.overrideReason
+                    }) }}
+
+                <div class="govuk-form-group">
+                    {{ govukTextarea({
+                        name: "otherDetail",
+                        id: "otherDetail",
+                        value: userInput.otherDetail,
+                        rows: "5",
+                        label: {
+                        text: "Provide details to support the reasons for requesting this placement",
+                        classes: "govuk-label--l",
+                        isPageHeading: true
+                        },
+                        errorMessage: errors.otherDetail
+                    }) }}
+                </div>
+
+                <div class="govuk-form-group">
+                    {{ govukInput({
+                        label: {
+                        text: "Name of your line manager",
+                        classes: "govuk-label--l",
+                        isPageHeading: true
+                        },
+                        hint: {
+                        text: "Your line manager may review your referral activity."
+                        },
+                        id: "overrideManagerName",
+                        name: "overrideManagerName",
+                        value: userInput.overrideManagerName,
+                        errorMessage:  errors.overrideManagerName
+                    }) }}
+                </div>
+
+                {{ govukButton({
+                    text: "Continue",
+                    preventDoubleClick: true
+                }) }}
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "../../../components/person-details/macro.njk" import personDetails %}
+
+{% extends "../../../partials/layout.njk" %}
+
+{% set pageTitle = "Confirm the person's details - " + applicationName %}
+{% set mainClasses = "app-container govuk-body" %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+        <h1 class="govuk-heading-l">Refer {{ personName(person) }} for {{ applicationName }} accommodation</h1>
+<p>
+{{ applicationName }} is for people on probation who are at risk of homelessness on their first night of release.
+</p>
+
+<h2 class="govuk-heading-s">Before you start</h2>
+<p>You need to check that:</p>
+<ul>
+  <li>your home area is correct. Your NDelius user is set to ‘{{ actingUserProbationRegion.name }}’ which will be the team that receive this referral. If you think this is wrong, submit an NDelius change request form via the
+  <a href="https://mojprod.service-now.com/moj_sp?id=sc_cat_item&table=sc_cat_item&sys_id=21952b8edb73e7441b4ffc45ae96197b">Technology Portal</a>
+  </li>
+  <li>you have consent from the person on probation to refer them</li>
+  <li>OASys is up to date - we’ll use this to pre-fill some of the referral</li>
+</ul>
+
+        <h1 class="govuk-heading-l">Confirm {{ personName(person) }}'s details</h1>
+
+        <p>
+          Taken from NDelius, <strong>{{ date }}</strong>
+        </p>
+
+        {{ personDetails({person: person, headingLevel: 2 }) }}
+
+        <p>If these details are wrong, update this case in NDelius before you continue.</p>
+
+{{ govukButton({
+  text: "Confirm details",
+  href: paths.applications.overrideReason() ~ "?" ~ toQueryString({
+    crn: person.crn
+  })
+}) }}
+    </div>
+  </div>
+{% endblock %}

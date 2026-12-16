@@ -9,7 +9,13 @@ import TasklistService from '../../services/tasklistService'
 import { firstPageOfApplicationJourney, getResponses } from '../../utils/applicationUtils'
 import { DateFormats } from '../../utils/dateUtils'
 import extractCallConfig from '../../utils/restUtils'
-import { catchValidationErrorOrPropogate, fetchErrorsAndUserInput, insertGenericError } from '../../utils/validation'
+import {
+  catchValidationErrorOrPropogate,
+  fetchErrorsAndUserInput,
+  generateErrorMessages,
+  generateErrorSummary,
+  insertGenericError,
+} from '../../utils/validation'
 import TimelineService from '../../services/assessments/timelineService'
 
 export default class ApplicationsController {
@@ -98,7 +104,73 @@ export default class ApplicationsController {
       })
     }
   }
+  newOverride(): RequestHandler {
+    return async (req: Request, res: Response) => {
+      const callConfig = extractCallConfig(req)
+      const crn = req.query?.crn as string
+      if (!crn) {
+        //todo could put this into standalone function
+        return res.redirect(paths.applications.index.pattern)
+      }
+      const person = await this.personService.findByCrn(callConfig, crn)
 
+      return res.render(`applications/pages/eligibility-override/confirm`, {
+        person,
+        date: DateFormats.dateObjtoUIDate(new Date()),
+      })
+    }
+  }
+  override(): RequestHandler {
+    return async (req: Request, res: Response) => {
+      const callConfig = extractCallConfig(req)
+      const crn = req.query?.crn as string
+      if (!crn) {
+        return res.redirect(paths.applications.index.pattern)
+      }
+      const person = await this.personService.findByCrn(callConfig, crn)
+      return res.render(`applications/pages/eligibility-override/submit`, { person, crn })
+
+    }
+  }
+  submitOverride(): RequestHandler {
+    return async (req: Request, res: Response) => {
+      const callConfig = extractCallConfig(req)
+      let person = undefined
+      const { crn, overrideReason, otherDetail, overrideManagerName } = req.body
+      person = await this.personService.findByCrn(callConfig, crn)
+
+
+      const errors: Record<string, string> = {}
+      if (!['femaleEarlyReferral', 'accommodationChange', 'other'].includes(overrideReason)) {
+        errors.overrideReason = 'Select a reason for applying for a CAS placement'
+      }
+      if (typeof otherDetail !== 'string' || !otherDetail.trim()) {
+        errors.otherDetail = 'Enter details about selected reasons'
+      }
+      if (typeof overrideManagerName !== 'string' || !overrideManagerName.trim()) {
+        errors.overrideManagerName = 'Enter senior manager’s name'
+      }
+
+      if (Object.keys(errors).length) {
+        return res.render(`applications/pages/eligibility-override/submit`, {
+          crn: crn,
+          errors: generateErrorMessages(errors),
+          errorSummary: generateErrorSummary(errors),
+          userInput: req.body,
+          person,
+        })
+      }
+      const offences = await this.personService.getOffences(callConfig, crn)
+      const offenceId = offences.length === 1 ? offences[0].offenceId : null
+      const indexOffence = offences.find(o => o.offenceId === offenceId)
+
+      const application = await this.applicationService.createApplication(callConfig, crn, indexOffence)
+      req.session.application = application
+
+      res.redirect(firstPageOfApplicationJourney(application))
+
+    }
+  }
   create(): RequestHandler {
     return async (req: Request, res: Response) => {
       const callConfig = extractCallConfig(req)

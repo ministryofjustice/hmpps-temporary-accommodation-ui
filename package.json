@@ -43,8 +43,8 @@
     "setup": "npm ci && hmpps-npm-script-run-allowlist"
   },
   "engines": {
-    "node": "^26.0.0",
-    "npm": "^11.0.0"
+    "node": "^26",
+    "npm": "^12"
   },
   "jest": {
     "preset": "ts-jest",
@@ -201,7 +201,7 @@
     "@types/jsonwebtoken": "^9.0.6",
     "@types/lodash.escaperegexp": "^4.1.7",
     "@types/method-override": "^3.0.0",
-    "@types/node": "^20.14.5",
+    "@types/node": "^26.6.11",
     "@types/nunjucks": "^3.2.1",
     "@types/passport": "^1.0.16",
     "@types/passport-oauth2": "^1.4.17",
@@ -228,7 +228,7 @@
     "start-server-and-test": "^2.0.12",
     "supertest": "^7.0.0",
     "ts-jest": "^29.3.1",
-    "typescript": "^5.5.4"
+    "typescript": "^5.9.3"
   },
   "overrides": {
     "diff": "^8.0.3",

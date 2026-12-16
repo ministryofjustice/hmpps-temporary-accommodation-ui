@@ -27,8 +27,11 @@ jobs:
       - name: Setup Node.js environment
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version-file: '.node-version'
+          node-version-file: '.nvmrc'
           cache: 'npm'
+
+      - name: Install npm 12
+        run: npm install --global npm@12
 
       - name: Generate Token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3

@@ -74,7 +74,7 @@ The [generate-dotenv-files.sh](script/generate-dotenv-files.sh) script run in th
 * Install Playwright:
 
 ```
-npm install
+npm run setup
 npx playwright install
 ```
 

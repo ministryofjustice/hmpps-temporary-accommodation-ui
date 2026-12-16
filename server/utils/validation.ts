@@ -196,18 +196,21 @@ const errorText = (
   error: InvalidParams,
   context: ErrorContext,
   mergeVariables: Record<string, Record<string, string>>,
-): ErrorSummary => {
-  const errors =
-    JSONPath({ json: errorLookup[context], path: error.propertyName, wrap: false }) ||
-    throwUndefinedError(`Cannot find a translation for an error at the path ${error.propertyName}`)
+): string => {
+  const errors = JSONPath({ json: errorLookup[context], path: error.propertyName, wrap: false })
+  if (!errors || typeof errors !== 'object' || Array.isArray(errors)) {
+    throw new Error(`Cannot find a translation for an error at the path ${error.propertyName}`)
+  }
 
-  let text =
-    errors[error.errorType] ||
-    throwUndefinedError(
+  const translation: unknown = (errors as Record<string, unknown>)[error.errorType]
+  if (typeof translation !== 'string' || !translation) {
+    throw new Error(
       `Cannot find a translation for an error at the path ${error.propertyName} with the type ${error.errorType}`,
     )
+  }
 
-  if (typeof text === 'string' && mergeVariables[error.errorType]) {
+  let text = translation
+  if (mergeVariables[error.errorType]) {
     const parameter = mergeVariables[error.errorType]
     Object.keys(parameter).forEach(param => {
       const name = `:${param}`
@@ -218,10 +221,6 @@ const errorText = (
   }
 
   return text
-}
-
-const throwUndefinedError = (message: string) => {
-  throw new Error(message)
 }
 
 export const isAnnotatedError = (error: SanitisedError | Error): error is AnnotatedError => {

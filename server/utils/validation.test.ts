@@ -268,6 +268,30 @@ describe('catchValidationErrorOrPropogate', () => {
       'Cannot find a translation for an error at the path $.crn with the type invalid',
     )
   })
+
+  it('throws an error if the property path resolves to a message instead of an error lookup', () => {
+    const error = createMock<SanitisedError>({
+      data: {
+        'invalid-params': [{ propertyName: '$.crn.empty', errorType: 'empty' }],
+      },
+    })
+
+    expect(() => catchValidationErrorOrPropogate(request, response, error, 'some/url')).toThrowError(
+      'Cannot find a translation for an error at the path $.crn.empty',
+    )
+  })
+
+  it('throws an error if the error type resolves to an object instead of a message', () => {
+    const error = createMock<SanitisedError>({
+      data: {
+        'invalid-params': [{ propertyName: '$', errorType: 'crn' }],
+      },
+    })
+
+    expect(() => catchValidationErrorOrPropogate(request, response, error, 'some/url')).toThrowError(
+      'Cannot find a translation for an error at the path $ with the type crn',
+    )
+  })
 })
 
 describe('addValidationErrorsAndRedirect', () => {

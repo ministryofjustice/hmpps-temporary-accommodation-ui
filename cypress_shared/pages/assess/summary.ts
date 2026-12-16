@@ -1,7 +1,7 @@
 import { Cas3Assessment as Assessment } from '../../../server/@types/shared'
 import paths from '../../../server/paths/temporary-accommodation/manage'
 import { statusName } from '../../../server/utils/assessmentStatusUtils'
-import { personName } from '../../../server/utils/personUtils'
+import { isFullPerson, personName } from '../../../server/utils/personUtils'
 import PersonDetailsComponent from '../../components/personDetails'
 import Page from '../page'
 import type { TimeLineFactory } from '../../../server/testutils/factories/timelineEvents'
@@ -53,6 +53,12 @@ export default class AssessmentSummaryPage extends Page {
 
     cy.get('h1').contains(personName(person, 'Limited access offender'))
     personDetailsComponent.shouldShowPersonDetails()
+
+    if (isFullPerson(person) && person.tier) {
+      cy.get('dl[data-cy-person-info]').within(() => {
+        this.assertDefinition('Tier', person.tier.tierScore)
+      })
+    }
   }
 
   shouldShowNote(title: string, content: string[]) {

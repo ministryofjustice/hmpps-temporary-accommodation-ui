@@ -98,7 +98,11 @@ export const controllers = (services: Services) => {
   )
   const bookingSearchController = new BookingSearchController(services.bookingSearchService)
 
-  const assessmentsController = new AssessmentsController(services.assessmentsService, services.timelineService)
+  const assessmentsController = new AssessmentsController(
+    services.assessmentsService,
+    services.timelineService,
+    services.personService,
+  )
 
   return {
     dashboardController,

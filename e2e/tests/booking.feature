@@ -67,9 +67,3 @@ Feature: Manage Temporary Accommodation - Booking
         Then I should see the booking with the arrived status
         When I report an overstay
         Then I should see the booking with the overstay
-
-    Scenario: Editing a booking's turnaround time
-        Given I'm creating a booking
-        And I create a booking with all necessary details
-        And I edit the booking's turnaround time
-        Then I should see the booking with the edited turnaround time

@@ -10,4 +10,14 @@ export class BookingShowPage extends BasePage {
   async shouldShowCrn(crn: string) {
     await expect(this.page.locator('main')).toContainText(crn)
   }
+
+  async shouldShowBanner(message: string) {
+    const isBannerMessageDisplayed = await this.isBannerMessageDisplayed(message)
+    expect(isBannerMessageDisplayed).toBe(true)
+  }
+
+  async clickChangeTurnaroundButton() {
+    await this.page.getByRole('button').getByText('Actions').click()
+    await this.page.getByText('Change turnaround time').click()
+  }
 }

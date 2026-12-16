@@ -18,8 +18,14 @@ import { CancelArchiveBedspacePage } from '../pages/manage/cancelArchiveBedspace
 import { CancelUnarchiveBedspacePage } from '../pages/manage/cancelUnarchiveBedspacePage'
 import { CancelUnarchivePropertyPage } from '../pages/manage/cancelUnarchivePropertyPage'
 import { BedspaceSearchPage } from '../pages/manage/bedspaceSearchPage'
+import { BookingNewPage } from '../pages/manage/bookingNewPage'
+import { BookingSelectAssessmentPage } from '../pages/manage/bookingSelectAssessmentPage'
+import { BookingConfirmPage } from '../pages/manage/bookingConfirmPage'
+import { BookingShowPage } from '../pages/manage/bookingShowPage'
+import { BookingTurnaroundPage } from '../pages/manage/bookingTurnaroundPage'
 import { visitDashboard } from './signIn'
-import { bookedBedspacePropertyId } from '../utils/manage'
+import { bookedBedspacePropertyId, bookingPersonCrn } from '../utils/manage'
+import { cas3NewBookingFactory } from '../../server/testutils/factories'
 
 export const visitListPropertiesPage = async (page: Page) => {
   // TODO: navigate to the list properties page from the dashboard once the v2 pages are live in prod
@@ -363,4 +369,42 @@ export const cancelArchiveBedspace = async (page: Page, bedspace: Bedspace, opti
   )
   expect(isBedspaceOnlyMessageDisplayed || isBedspaceAndPropertyMessageDisplayed).toBe(true)
   await showCancelledArchiveBedspacePage.shouldShowBedspaceStatus('Online')
+}
+
+export const createBookingForExistingBedspace = async (page: Page, premisesId: string, bedspaceId: string) => {
+  await ViewBedspacePage.goto(page, premisesId, bedspaceId)
+  const viewBedspacePage = new ViewBedspacePage(page)
+  await viewBedspacePage.clickBookBedspaceLink()
+
+  const newBooking = cas3NewBookingFactory.build({ crn: bookingPersonCrn })
+  const bookingNewPage = await BookingNewPage.initialise(page)
+  await bookingNewPage.enterCrn(newBooking.crn)
+  await bookingNewPage.enterStartDate(DateFormats.isoToDateObj(newBooking.arrivalDate))
+  await bookingNewPage.enterEndDate(DateFormats.isoToDateObj(newBooking.departureDate))
+  await bookingNewPage.clickSubmit('Continue')
+
+  const bookingSelectAssessmentPage = await BookingSelectAssessmentPage.initialise(page)
+  await bookingSelectAssessmentPage.continueWithoutLinkingReferral()
+  await bookingSelectAssessmentPage.clickSubmit('Continue')
+
+  const bookingConfirmPage = await BookingConfirmPage.initialise(page)
+  await bookingConfirmPage.clickSubmit('Submit')
+
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.shouldShowBanner('Booking created')
+  await bookingShowPage.shouldShowCrn(newBooking.crn)
+
+  return newBooking
+}
+
+export const editBookingTurnaround = async (page: Page, newWorkingDays: number) => {
+  const bookingShowPage = new BookingShowPage(page)
+  await bookingShowPage.clickChangeTurnaroundButton()
+
+  const bookingTurnaroundPage = await BookingTurnaroundPage.initialise(page)
+  await bookingTurnaroundPage.enterWorkingDays(newWorkingDays)
+  await bookingTurnaroundPage.clickSubmit()
+
+  const updatedBookingShowPage = await BookingShowPage.initialise(page)
+  await updatedBookingShowPage.shouldShowBanner('Turnaround time changed')
 }

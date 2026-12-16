@@ -78,6 +78,11 @@ export class ViewBedspacePage extends BasePage {
     await this.page.getByRole('button').getByText('Actions').click()
     await this.page.getByText('Void bedspace').click()
   }
+  
+  async clickBookBedspaceLink() {
+    await this.page.getByRole('button').getByText('Actions').click()
+    await this.page.getByText('Book bedspace').click()
+  }
 
   async shouldShowBedspaceStatus(status: string) {
     await expect(this.getRowTextByLabel('Bedspace status')).toContainText(status)

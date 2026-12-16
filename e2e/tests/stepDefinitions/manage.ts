@@ -8,14 +8,6 @@ Given('I am logged in as an assessor', () => {
   signIn('assessor_username', 'assessor_password')
 })
 
-Given('I am logged in as a referrer', () => {
-  signIn('referrer_username', 'referrer_password')
-})
-
-Given('I return to the dashboard', () => {
-  Page.clickDashboardLink()
-})
-
 Given('I go up a breadcrumb level', () => {
   Page.clickBreadCrumbUp()
 })

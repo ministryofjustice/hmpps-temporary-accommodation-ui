@@ -4,6 +4,7 @@ import type {
   Cas3OASysGroup,
   Person,
   PersonAcctAlert,
+  PersonRisks,
   PrisonCaseNote,
 } from '@approved-premises/api'
 import type { PersonClient, RestClientBuilder } from '../data'
@@ -44,6 +45,12 @@ export default class PersonService {
     const personClient = this.personClientFactory(callConfig)
 
     return personClient.acctAlerts(crn)
+  }
+
+  async getRiskProfile(callConfig: CallConfig, crn: string): Promise<PersonRisks> {
+    const personClient = this.personClientFactory(callConfig)
+
+    return personClient.riskProfile(crn)
   }
 
   async getOasysRiskManagement(callConfig: CallConfig, crn: string): Promise<Cas3OASysGroup> {

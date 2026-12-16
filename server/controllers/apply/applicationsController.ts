@@ -1,6 +1,7 @@
 import type { Request, RequestHandler, Response } from 'express'
 
 import { Cas3Application } from '@approved-premises/api'
+import config from '../../config'
 import paths from '../../paths/apply'
 import { PersonService } from '../../services'
 import ApplicationService from '../../services/applicationService'
@@ -39,10 +40,15 @@ export default class ApplicationsController {
       const application = await this.applicationService.getApplicationFromSessionOrAPI(callConfig, req)
       const taskList = new TasklistService(application)
 
+      const risks = config.flags.liveRiskDataEnabled
+        ? await this.personService.getRiskProfile(callConfig, application.person.crn)
+        : application.risks
+
       const { errors, errorSummary, userInput } = fetchErrorsAndUserInput(req)
 
       res.render('applications/show', {
         application,
+        risks,
         taskList,
         errors,
         errorSummary,

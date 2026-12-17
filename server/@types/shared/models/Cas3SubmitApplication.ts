@@ -2,11 +2,13 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { Cas3EligibilityOverrideDto } from './Cas3EligibilityOverrideDto';
 export type Cas3SubmitApplication = {
     arrivalDate: string;
     dutyToReferLocalAuthorityAreaName?: string;
     dutyToReferOutcome?: string;
     dutyToReferSubmissionDate?: string;
+    eligibilityOverride?: Cas3EligibilityOverrideDto;
     eligibilityReason?: string;
     hasHistoryOfArson?: boolean;
     isApplicationEligible?: boolean;

@@ -19,6 +19,8 @@ export type Cas3Application = {
     id: string;
     offenceId: string;
     person: (FullPerson | RestrictedPerson | UnknownPerson);
+    referralContext?: string;
+    referredBy?: string;
     risks?: PersonRisks;
     status: ApplicationStatus;
     submittedAt?: string;

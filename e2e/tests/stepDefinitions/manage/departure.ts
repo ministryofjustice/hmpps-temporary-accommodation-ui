@@ -2,7 +2,6 @@ import { Given, Then } from '@badeball/cypress-cucumber-preprocessor'
 import { fakerEN_GB as faker } from '@faker-js/faker'
 import { BookingStatus } from '@approved-premises/ui'
 import Page from '../../../../cypress_shared/pages/page'
-import BedspaceShowPage from '../../../../cypress_shared/pages/temporary-accommodation/manage/bedspaceShow'
 import BookingDepartureEditPage from '../../../../cypress_shared/pages/temporary-accommodation/manage/bookingDepartureEdit'
 import BookingDepartureNewPage from '../../../../cypress_shared/pages/temporary-accommodation/manage/bookingDepartureNew'
 import BookingShowPage from '../../../../cypress_shared/pages/temporary-accommodation/manage/bookingShow'
@@ -58,39 +57,6 @@ Given('I attempt to mark the booking as departed with required details missing',
   })
 })
 
-Given('I edit the departed booking', () => {
-  cy.then(function _() {
-    const bookingShowPage = Page.verifyOnPage(BookingShowPage, this.premises, this.bedspace, this.booking)
-    bookingShowPage.clickEditDepartedBookingButton()
-
-    const departure = cas3DepartureFactory.build({
-      dateTime: DateFormats.dateObjToIsoDate(
-        faker.date.future({ years: 1, refDate: DateFormats.isoToDateObj(this.booking.arrivalDate) }),
-      ),
-    })
-    const newDeparture = cas3NewDepartureFactory.build({
-      ...departure,
-      reasonId: departure.reason.id,
-      moveOnCategoryId: departure.moveOnCategory.id,
-      dateTime: DateFormats.dateObjToIsoDate(faker.date.between({ from: this.booking.arrivalDate, to: Date.now() })),
-    })
-
-    const bookingDeparturePage = Page.verifyOnPage(BookingDepartureEditPage, this.premises, this.bedspace, this.booking)
-    bookingDeparturePage.shouldShowBookingDetails()
-    bookingDeparturePage.completeForm(newDeparture)
-
-    const departedBooking = cas3BookingFactory.build({
-      ...this.booking,
-      departureDate: newDeparture.dateTime,
-      departure,
-      status: 'unknown-departed-or-closed' as BookingStatus,
-    })
-
-    cy.wrap(departedBooking).as('booking')
-    this.historicBookings.push(departedBooking)
-  })
-})
-
 Given('I attempt to edit the departed booking with required details missing', () => {
   cy.then(function _() {
     const bookingShowPage = Page.verifyOnPage(BookingShowPage, this.premises, this.bedspace, this.booking)
@@ -99,34 +65,6 @@ Given('I attempt to edit the departed booking with required details missing', ()
     const bookingDeparturePage = Page.verifyOnPage(BookingDepartureEditPage, this.premises, this.bedspace, this.booking)
     bookingDeparturePage.clearForm()
     bookingDeparturePage.clickSubmit()
-  })
-})
-
-Then('I should see the booking with the departed status', () => {
-  cy.then(function _() {
-    const bookingShowPage = Page.verifyOnPage(BookingShowPage, this.premises, this.bedspace, this.booking)
-    bookingShowPage.shouldShowBanner('Booking marked as departed')
-    bookingShowPage.shouldShowBookingDetails()
-
-    bookingShowPage.clickBreadCrumbUp()
-
-    const bedspaceShowPage = Page.verifyOnPage(BedspaceShowPage, this.premises, this.bedspace)
-    bedspaceShowPage.shouldShowBookingDetails(this.booking)
-    bedspaceShowPage.clickBookingLink(this.booking)
-  })
-})
-
-Then('I should see the booking with the edited departure details', () => {
-  cy.then(function _() {
-    const bookingShowPage = Page.verifyOnPage(BookingShowPage, this.premises, this.bedspace, this.booking)
-    bookingShowPage.shouldShowBanner('Departure details changed')
-    bookingShowPage.shouldShowBookingDetails()
-
-    bookingShowPage.clickBreadCrumbUp()
-
-    const bedspaceShowPage = Page.verifyOnPage(BedspaceShowPage, this.premises, this.bedspace)
-    bedspaceShowPage.shouldShowBookingDetails(this.booking)
-    bedspaceShowPage.clickBookingLink(this.booking)
   })
 })
 

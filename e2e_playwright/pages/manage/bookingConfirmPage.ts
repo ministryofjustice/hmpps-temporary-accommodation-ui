@@ -6,4 +6,9 @@ export class BookingConfirmPage extends BasePage {
     await expect(page.locator('h1')).toContainText('Confirm CRN')
     return new BookingConfirmPage(page)
   }
+
+  async submitAndExpectSuccess() {
+    await this.clickSubmit('Submit')
+    await expect(this.page.locator('h1'), 'Booking submission was rejected').not.toContainText('Book bedspace')
+  }
 }

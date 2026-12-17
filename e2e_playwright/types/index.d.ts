@@ -35,6 +35,14 @@ declare module '@temporary-accommodation-ui/e2e' {
     additionalDetails: string
   }
 
+  export type VoidBedspace = {
+    startDate: Date
+    endDate: Date
+    costCentre: string
+    reason: string
+    notes: string
+  }
+
   export type TestOptions = {
     assessor: UserFullDetails
     referrer: UserLoginDetails

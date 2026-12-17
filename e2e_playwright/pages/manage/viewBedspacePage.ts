@@ -1,5 +1,5 @@
 import { Page, expect } from '@playwright/test'
-import { Bedspace, Property } from '@temporary-accommodation-ui/e2e'
+import { Bedspace, Property, VoidBedspace } from '@temporary-accommodation-ui/e2e'
 import { BasePage } from '../basePage'
 import { DateFormats } from '../../../server/utils/dateUtils'
 
@@ -74,6 +74,11 @@ export class ViewBedspacePage extends BasePage {
     await this.page.getByText('Cancel scheduled bedspace online date').click()
   }
 
+  async clickVoidBedspaceLink() {
+    await this.page.getByRole('button').getByText('Actions').click()
+    await this.page.getByText('Void bedspace').click()
+  }
+
   async clickBookBedspaceLink() {
     await this.page.getByRole('button').getByText('Actions').click()
     await this.page.getByText('Book bedspace').click()
@@ -81,5 +86,17 @@ export class ViewBedspacePage extends BasePage {
 
   async shouldShowBedspaceStatus(status: string) {
     await expect(this.getRowTextByLabel('Bedspace status')).toContainText(status)
+  }
+
+  async shouldShowVoidBedspaceDetails(voidBedspace: VoidBedspace) {
+    const voidListing = this.page.locator('.lost-bed-listing')
+    await expect(voidListing).toContainText(voidBedspace.reason)
+    await expect(voidListing).toContainText(DateFormats.dateObjtoUIDate(voidBedspace.startDate))
+    await expect(voidListing).toContainText(DateFormats.dateObjtoUIDate(voidBedspace.endDate))
+    await expect(voidListing).toContainText(voidBedspace.notes)
+  }
+
+  async clickViewVoidLink() {
+    await this.page.getByRole('link', { name: 'View void' }).click()
   }
 }

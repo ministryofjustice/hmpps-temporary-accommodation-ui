@@ -2,7 +2,6 @@ import { TemporaryAccommodationApplication as Application } from '@approved-prem
 import type { PageResponse, TaskListErrors } from '@approved-premises/ui'
 import { Page } from '../../../utils/decorators'
 import TasklistPage from '../../../tasklistPage'
-import { isFullPerson } from '../../../../utils/personUtils'
 
 export const exceptionReasons = {
   femaleEarlyReferral: "Women's early referral exception",
@@ -36,18 +35,10 @@ export default class ExceptionReason implements TasklistPage {
   }
 
   response(): PageResponse {
-    const { person } = this
-
     return {
       'Why are you applying for a CAS3 placement?': exceptionReasons[this.body.exceptionReason],
       'Provide details to support the reasons for requesting this placement': this.body.otherDetail,
       'Name of your line manager': this.body.managerName,
-      CRN: person.crn,
-      ...(isFullPerson(person) && {
-        Name: person.name,
-        'Date of birth': person.dateOfBirth,
-        ...('nomsNumber' in person && person.nomsNumber ? { 'Prison number': person.nomsNumber } : {}),
-      }),
     }
   }
 

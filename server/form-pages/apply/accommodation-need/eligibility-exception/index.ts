@@ -4,7 +4,7 @@ import { Task } from '../../../utils/decorators'
 import ExceptionReason from './exceptionReason'
 
 @Task({
-  name: 'Eligibility exception',
+  name: 'Exceptional case',
   actionText: 'Exceptional case',
   slug: 'eligibility-exception',
   pages: [ExceptionReason],

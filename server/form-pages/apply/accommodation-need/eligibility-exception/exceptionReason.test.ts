@@ -1,44 +1,18 @@
-import { applicationFactory, restrictedPersonFactory } from '../../../../testutils/factories'
-import { fullPersonFactory } from '../../../../testutils/factories/person'
+import { applicationFactory } from '../../../../testutils/factories'
 import ExceptionReason, { exceptionReasons } from './exceptionReason'
 
 describe('ExceptionReason', () => {
-  const person = fullPersonFactory.build()
-  const application = applicationFactory.build({ person })
+  const application = applicationFactory.build()
   const body = { exceptionReason: 'other' as const, otherDetail: 'Details', managerName: 'Manager' }
 
-  it('returns the translated answer and person details', () => {
+  it('returns only the translated answers entered by the user', () => {
     const page = new ExceptionReason(body, application)
 
     expect(page.response()).toEqual({
       'Why are you applying for a CAS3 placement?': exceptionReasons.other,
       'Provide details to support the reasons for requesting this placement': body.otherDetail,
       'Name of your line manager': body.managerName,
-      Name: person.name,
-      'Date of birth': person.dateOfBirth,
-      CRN: person.crn,
-      'Prison number': person.nomsNumber,
     })
-  })
-
-  it.each([restrictedPersonFactory.build(), { type: 'UnknownPerson' as const, crn: 'A123456' }])(
-    'returns only the CRN for a $type',
-    restrictedPerson => {
-      const page = new ExceptionReason(body, applicationFactory.build({ person: restrictedPerson }))
-
-      expect(page.response()).toEqual({
-        'Why are you applying for a CAS3 placement?': exceptionReasons.other,
-        'Provide details to support the reasons for requesting this placement': body.otherDetail,
-        'Name of your line manager': body.managerName,
-        CRN: restrictedPerson.crn,
-      })
-    },
-  )
-
-  it('omits the prison number when it is unavailable', () => {
-    const page = new ExceptionReason(body, applicationFactory.build({ person: { ...person, nomsNumber: undefined } }))
-
-    expect(page.response()).not.toHaveProperty('Prison number')
   })
 
   it('requires an exception reason, details and manager name', () => {

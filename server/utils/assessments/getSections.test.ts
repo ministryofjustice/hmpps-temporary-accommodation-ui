@@ -14,7 +14,7 @@ jest.mock('../../form-pages/apply', () => {
         tasks: [
           {
             id: 'eligibility-exception',
-            title: 'Eligibility exception',
+            title: 'Exceptional exception',
             pages: {},
           },
           {

@@ -1,4 +1,13 @@
 import { Page, expect } from '@playwright/test'
+import { addDays } from 'date-fns'
+import type { Cas3NewBooking } from '@approved-premises/api'
+import { CancelBookingPage } from 'e2e_playwright/pages/manage/cancelBookingPage'
+import { MarkBookingAsConfirmedPage } from 'e2e_playwright/pages/manage/markBookingAsConfirmedPage'
+import { MarkBookingAsActivePage } from 'e2e_playwright/pages/manage/markBookingAsActivePage'
+import { ExtendOrShortenBookingPage } from 'e2e_playwright/pages/manage/extendOrShortenBookingPage'
+import { MarkBookingAsDepartedPage } from 'e2e_playwright/pages/manage/markBookingAsDeparted'
+import { ChangeArrivalDatePage } from 'e2e_playwright/pages/manage/changeArrivalDatePage'
+import { OverStayConfirmationPage } from 'e2e_playwright/pages/manage/overstayConfirmationPage'
 import { Bedspace, Property, VoidBedspace } from '@temporary-accommodation-ui/e2e'
 import { DateFormats } from '../../server/utils/dateUtils'
 import { ListPropertiesPage } from '../pages/manage/listPropertiesPage'
@@ -18,12 +27,18 @@ import { CancelArchiveBedspacePage } from '../pages/manage/cancelArchiveBedspace
 import { CancelUnarchiveBedspacePage } from '../pages/manage/cancelUnarchiveBedspacePage'
 import { CancelUnarchivePropertyPage } from '../pages/manage/cancelUnarchivePropertyPage'
 import { BedspaceSearchPage } from '../pages/manage/bedspaceSearchPage'
+import { BookingNewPage } from '../pages/manage/bookingNewPage'
+import { BookingSelectAssessmentPage } from '../pages/manage/bookingSelectAssessmentPage'
+import { BookingConfirmPage } from '../pages/manage/bookingConfirmPage'
+import { BookingShowPage } from '../pages/manage/bookingShowPage'
+import { BookingTurnaroundPage } from '../pages/manage/bookingTurnaroundPage'
 import { AddVoidBedspacePage } from '../pages/manage/addVoidBedspacePage'
 import { EditVoidBedspacePage } from '../pages/manage/editVoidBedspacePage'
 import { ViewVoidBedspacePage } from '../pages/manage/viewVoidBedspacePage'
 import { CancelVoidBedspacePage } from '../pages/manage/cancelVoidBedspacePage'
 import { visitDashboard } from './signIn'
-import { bookedBedspacePropertyId } from '../utils/manage'
+import { bookedBedspacePropertyId, bookingPersonCrn } from '../utils/manage'
+import { cas3NewBookingFactory } from '../../server/testutils/factories'
 
 export const visitListPropertiesPage = async (page: Page) => {
   // TODO: navigate to the list properties page from the dashboard once the v2 pages are live in prod
@@ -42,6 +57,9 @@ export const createProperty = async (page: Page, property: Property) => {
   const showPropertyPage = await ViewPropertyPage.initialise(page, shortAddress)
   const isBannerMessageDisplayed = await showPropertyPage.isBannerMessageDisplayed('Property added')
   expect(isBannerMessageDisplayed).toBe(true)
+
+  const [, premisesId] = page.url().match(/\/properties\/([^/]+)/)
+  return premisesId
 }
 
 export const showProperty = async (page: Page, property: Property) => {
@@ -209,6 +227,9 @@ export const createBedspaceForExistingProperty = async (page: Page, premisesId: 
   const isBannerMessageDisplayed = await showBedspacePage.isBannerMessageDisplayed('Bedspace added')
   expect(isBannerMessageDisplayed).toBe(true)
   await showBedspacePage.shouldShowBedspaceDetails(bedspace)
+
+  const [, , newBedspaceId] = page.url().match(/\/properties\/([^/]+)\/bedspaces\/([^/]+)/)
+  return newBedspaceId
 }
 
 export const viewExistingBedspace = async (page: Page, premisesId: string, bedspaceId: string) => {
@@ -479,4 +500,138 @@ export const cancelVoidBedspace = async (
   expect(isBannerMessageDisplayed).toBe(true)
   await showCancelledVoidBedspacePage.shouldShowVoidDetails(voidBedspace, 'Cancelled', false)
   await showCancelledVoidBedspacePage.shouldShowNotes(cancellationNotes)
+}
+
+export const createBookingForExistingBedspace = async (
+  page: Page,
+  premisesId: string,
+  bedspaceId: string,
+  bookingOverrides: Partial<Cas3NewBooking> = {},
+) => {
+  await ViewBedspacePage.goto(page, premisesId, bedspaceId)
+  const viewBedspacePage = new ViewBedspacePage(page)
+  await viewBedspacePage.clickBookBedspaceLink()
+
+  const newBooking = cas3NewBookingFactory.build({ crn: bookingPersonCrn, ...bookingOverrides })
+  const bookingNewPage = await BookingNewPage.initialise(page)
+  await bookingNewPage.enterCrn(newBooking.crn)
+  await bookingNewPage.enterStartDate(DateFormats.isoToDateObj(newBooking.arrivalDate))
+  await bookingNewPage.enterEndDate(DateFormats.isoToDateObj(newBooking.departureDate))
+  await bookingNewPage.clickSubmit('Continue')
+
+  const bookingSelectAssessmentPage = await BookingSelectAssessmentPage.initialise(page)
+  await bookingSelectAssessmentPage.continueWithoutLinkingReferral()
+  await bookingSelectAssessmentPage.clickSubmit('Continue')
+
+  const bookingConfirmPage = await BookingConfirmPage.initialise(page)
+  await bookingConfirmPage.submitAndExpectSuccess()
+
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.shouldShowBanner('Booking created')
+  await bookingShowPage.shouldShowCrn(newBooking.crn)
+
+  return newBooking
+}
+
+export const cancelBookingWithStatus = async (page: Page, status: string) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickCancelBookingButton()
+  const cancelBookingPage = await CancelBookingPage.initialise(page)
+  await cancelBookingPage.assertBookingStatus(status)
+  await cancelBookingPage.enterCancellationDate(new Date())
+  await cancelBookingPage.selectCancellationReason()
+  await cancelBookingPage.clickSubmit()
+  await cancelBookingPage.assertBookingCancellation()
+}
+
+export const editBookingTurnaround = async (page: Page, newWorkingDays: number) => {
+  const bookingShowPage = new BookingShowPage(page)
+  await bookingShowPage.clickChangeTurnaroundButton()
+
+  const bookingTurnaroundPage = await BookingTurnaroundPage.initialise(page)
+  await bookingTurnaroundPage.enterWorkingDays(newWorkingDays)
+  await bookingTurnaroundPage.clickSubmit()
+
+  const updatedBookingShowPage = await BookingShowPage.initialise(page)
+  await updatedBookingShowPage.shouldShowBanner('Turnaround time changed')
+}
+
+export const confirmProvisionalBooking = async (page: Page) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickConfirmBookingButton()
+
+  const markBookingAsConfirmedPage = await MarkBookingAsConfirmedPage.initialise(page)
+  await markBookingAsConfirmedPage.submitAndExpectSuccess()
+
+  const updatedBookingShowPage = await BookingShowPage.initialise(page)
+  await updatedBookingShowPage.shouldShowBanner('Booking confirmed')
+}
+
+export const markBookingAsActive = async (page: Page) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickMarkAsActiveButton()
+
+  const markBookingAsActivePage = await MarkBookingAsActivePage.initialise(page)
+  await markBookingAsActivePage.submitAndExpectSuccess()
+
+  const updatedBookingShowPage = await BookingShowPage.initialise(page)
+  await updatedBookingShowPage.shouldShowBanner('Booking marked as active')
+}
+
+export const extendOrShortenBooking = async (page: Page) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickExtendOrShortenBookingButton()
+
+  const extendOrShortenBookingPage = await ExtendOrShortenBookingPage.initialise(page)
+  await extendOrShortenBookingPage.updateDepartureDateByDate(new Date())
+  await extendOrShortenBookingPage.submitAndExpectSuccess()
+
+  const updatedBookingShowPage = await BookingShowPage.initialise(page)
+  await updatedBookingShowPage.shouldShowBanner('Booking departure date changed')
+}
+
+export const markBookingAsDeparted = async (page: Page) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickMarkAsDepartedButton()
+
+  const markBookingAsDepartedPage = await MarkBookingAsDepartedPage.initialise(page)
+  await markBookingAsDepartedPage.addDepartureDate()
+  await markBookingAsDepartedPage.selectDepartureReason()
+  await markBookingAsDepartedPage.selectMoveOnCategory()
+  await markBookingAsDepartedPage.submitAndExpectSuccess()
+
+  const updatedBookingShowPage = await BookingShowPage.initialise(page)
+  await updatedBookingShowPage.shouldShowBanner('Booking marked as departed')
+}
+
+export const changeArrivalDate = async (page: Page) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickChangeArrivalDateButton()
+
+  const changeArrivalDatePage = await ChangeArrivalDatePage.initialise(page)
+  await changeArrivalDatePage.updateArrivalDate(new Date().getMonth() + 2)
+  await changeArrivalDatePage.submitAndExpectError()
+  await changeArrivalDatePage.updateArrivalDate(new Date().getMonth() + 1)
+  await changeArrivalDatePage.clickSubmit()
+
+  const updatedBookingShowPage = await BookingShowPage.initialise(page)
+  await updatedBookingShowPage.shouldShowBanner('Arrival updated')
+}
+
+export const extendDeparture = async (page: Page, arrivalDate: Date = new Date()) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickExtendOrShortenBookingButton()
+
+  const newDepartureDate = addDays(arrivalDate, 90)
+
+  const extendOrShortenBookingPage = await ExtendOrShortenBookingPage.initialise(page)
+  await extendOrShortenBookingPage.updateDepartureDateByDate(newDepartureDate)
+  await extendOrShortenBookingPage.submitAndExpectSuccess()
+
+  const overstayConfirmationPage = await OverStayConfirmationPage.initialise(page)
+  await overstayConfirmationPage.clickYes()
+  await overstayConfirmationPage.submitAndExpectSuccess()
+
+  const updatedBookingShowPage = await BookingShowPage.initialise(page)
+  await updatedBookingShowPage.shouldShowBanner('Booking departure date changed')
 }

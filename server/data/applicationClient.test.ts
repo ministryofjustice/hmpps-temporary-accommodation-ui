@@ -24,8 +24,8 @@ describeClient('ApplicationClient', provider => {
   describe('create', () => {
     it('should return an application when a crn is posted', async () => {
       const application = cas3ApplicationFactory.build()
-      application.referredBy='FAMA'
-      application.referralContext='eligible'
+      application.referredBy = 'FAMA'
+      application.referralContext = 'eligible'
       const offence = activeOffenceFactory.build()
       config.flags.oasysDisabled = false
 

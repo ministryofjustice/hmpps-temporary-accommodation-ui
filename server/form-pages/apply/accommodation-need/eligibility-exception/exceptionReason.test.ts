@@ -21,19 +21,19 @@ describe('ExceptionReason', () => {
     })
   })
 
-  it.each([
-    restrictedPersonFactory.build(),
-    { type: 'UnknownPerson' as const, crn: 'A123456' },
-  ])('returns only the CRN for a $type', restrictedPerson => {
-    const page = new ExceptionReason(body, applicationFactory.build({ person: restrictedPerson }))
+  it.each([restrictedPersonFactory.build(), { type: 'UnknownPerson' as const, crn: 'A123456' }])(
+    'returns only the CRN for a $type',
+    restrictedPerson => {
+      const page = new ExceptionReason(body, applicationFactory.build({ person: restrictedPerson }))
 
-    expect(page.response()).toEqual({
-      'Why are you applying for a CAS3 placement?': exceptionReasons.other,
-      'Provide details to support the reasons for requesting this placement': body.otherDetail,
-      'Name of your line manager': body.managerName,
-      CRN: restrictedPerson.crn,
-    })
-  })
+      expect(page.response()).toEqual({
+        'Why are you applying for a CAS3 placement?': exceptionReasons.other,
+        'Provide details to support the reasons for requesting this placement': body.otherDetail,
+        'Name of your line manager': body.managerName,
+        CRN: restrictedPerson.crn,
+      })
+    },
+  )
 
   it('omits the prison number when it is unavailable', () => {
     const page = new ExceptionReason(body, applicationFactory.build({ person: { ...person, nomsNumber: undefined } }))

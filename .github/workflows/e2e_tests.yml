@@ -10,7 +10,7 @@ permissions:
 jobs:
   e2e_test_playwright:
     name: "CAS3 E2E Tests 🧪 (Playwright)"
-    runs-on: ubuntu-latest
+    runs-on: [ self-hosted, hmpps-github-actions-runner ]
     strategy:
       fail-fast: false
       matrix:
@@ -70,7 +70,7 @@ jobs:
     name: "Playwright E2E failure notification"
     needs: e2e_test_playwright
     if: ${{ always() && needs.e2e_test_playwright.result == 'failure' }}
-    runs-on: ubuntu-latest
+    runs-on: [ self-hosted, hmpps-github-actions-runner ]
     steps:
       - name: Send Slack notification
         uses: ministryofjustice/hmpps-approved-premises-ui/.github/actions/slack_failure_notification@d03ccce7b908369b59e77cb4ce13468dbe6e278a # v1
@@ -82,7 +82,7 @@ jobs:
 
   e2e_test_cypress:
     name: "CAS3 E2E Tests 🧪 (Cypress)"
-    runs-on: ubuntu-latest
+    runs-on: [ self-hosted, hmpps-github-actions-runner ]
     strategy:
       fail-fast: false
       matrix:
@@ -152,7 +152,7 @@ jobs:
     name: "Cypress E2E failure notification"
     needs: e2e_test_cypress
     if: ${{ always() && needs.e2e_test_cypress.result == 'failure' }}
-    runs-on: ubuntu-latest
+    runs-on: [ self-hosted, hmpps-github-actions-runner ]
     steps:
       - name: Send Slack notification
         uses: ministryofjustice/hmpps-approved-premises-ui/.github/actions/slack_failure_notification@d03ccce7b908369b59e77cb4ce13468dbe6e278a # v1

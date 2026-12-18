@@ -2,7 +2,7 @@ import { Task } from '@approved-premises/ui'
 import Apply from '../form-pages/apply'
 import Assess from '../form-pages/assess'
 import paths from '../paths/apply'
-import { applicationFactory, personFactory } from '../testutils/factories'
+import { applicationFactory, cas3ApplicationFactory, personFactory } from '../testutils/factories'
 import { DateFormats } from './dateUtils'
 import { personName, tierBadge } from './personUtils'
 
@@ -382,10 +382,28 @@ describe('applicationUtils', () => {
   })
 
   describe('firstPageOfApplicationJourney', () => {
-    it('returns the sentence type page', () => {
+    it('returns the task list when the application has no referrer', () => {
       const application = applicationFactory.build()
 
       expect(firstPageOfApplicationJourney(application)).toEqual(paths.applications.show({ id: application.id }))
+    })
+
+    it('returns the task list when only a referral context is present', () => {
+      const application = cas3ApplicationFactory.build({ referralContext: 'eligible', referredBy: undefined })
+
+      expect(firstPageOfApplicationJourney(application)).toEqual(paths.applications.show({ id: application.id }))
+    })
+
+    it('returns the eligibility exception page when a referrer is present without context', () => {
+      const application = cas3ApplicationFactory.build({ referredBy: 'FAMA', referralContext: undefined })
+
+      expect(firstPageOfApplicationJourney(application)).toEqual(
+        paths.applications.pages.show({
+          id: application.id,
+          task: 'eligibility-exception',
+          page: 'eligibility-reason',
+        }),
+      )
     })
   })
 

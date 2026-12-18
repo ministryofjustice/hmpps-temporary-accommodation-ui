@@ -1,4 +1,4 @@
-import { TemporaryAccommodationApplication } from '@approved-premises/api'
+import { Cas3Application } from '@approved-premises/api'
 import TasklistPage from '../../../server/form-pages/tasklistPage'
 import Page from '../page'
 
@@ -8,13 +8,7 @@ import { questionKeyFromNumber } from '../../../server/utils/oasysImportUtils'
 export default class ApplyPage extends Page {
   tasklistPage: TasklistPage
 
-  constructor(
-    title: string,
-    application: TemporaryAccommodationApplication,
-    taskName: string,
-    pageName: string,
-    backLink?: string,
-  ) {
+  constructor(title: string, application: Cas3Application, taskName: string, pageName: string, backLink?: string) {
     super(title)
 
     const Class = Apply.pages[taskName][pageName]

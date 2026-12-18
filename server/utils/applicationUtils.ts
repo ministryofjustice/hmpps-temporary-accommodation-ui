@@ -1,6 +1,7 @@
 import type {
   TemporaryAccommodationApplication as Application,
   Cas3Assessment as Assessment,
+  Cas3Application,
 } from '@approved-premises/api'
 import type {
   FormSection,
@@ -162,8 +163,14 @@ const getSectionAndTask = (taskName: string, isAnAssessment?: boolean): { sectio
   throw new UnknownTaskError(taskName)
 }
 
-const firstPageOfApplicationJourney = (application: Application) => {
-  return paths.applications.show({ id: application.id })
+const firstPageOfApplicationJourney = (application: Cas3Application) => {
+  return application.referredBy
+    ? paths.applications.pages.show({
+        id: application.id,
+        task: 'eligibility-exception',
+        page: 'eligibility-reason',
+      })
+    : paths.applications.show({ id: application.id })
 }
 
 const taskResponsesToSummaryListRowItems = (

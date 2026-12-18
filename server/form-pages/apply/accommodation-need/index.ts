@@ -5,9 +5,18 @@ import Eligibility from './eligibility'
 import PlacementLocation from './placement-location'
 import SentenceInformation from './sentence-information'
 import OffenceAndBehaviourSummary from './offence-and-behaviour-summary'
+import EligibilityException from './eligibility-exception'
 
 @Section({
   title: 'Accommodation need',
-  tasks: [PlacementLocation, OffenceAndBehaviourSummary, SentenceInformation, ContactDetails, Eligibility, Consent],
+  tasks: [
+    EligibilityException,
+    PlacementLocation,
+    OffenceAndBehaviourSummary,
+    SentenceInformation,
+    ContactDetails,
+    Eligibility,
+    Consent,
+  ],
 })
 export default class AccommodationNeed {}

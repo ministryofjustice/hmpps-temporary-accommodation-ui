@@ -23,12 +23,12 @@ export default class ApplicationClient {
     })
   }
 
-  async create(crn: string, activeOffence: ActiveOffence) {
+  async create(crn: string, activeOffence: ActiveOffence, referredBy?: string, referralContext?: string) {
     const { convictionId, deliusEventNumber, offenceId } = activeOffence
 
     return this.restClient.post<Application>({
       path: `${paths.cas3.applications.new.pattern}?createWithRisks=${!config.flags.oasysDisabled}`,
-      data: { crn: crn.trim(), convictionId, deliusEventNumber, offenceId },
+      data: { crn: crn.trim(), convictionId, deliusEventNumber, offenceId, referredBy, referralContext },
     })
   }
 

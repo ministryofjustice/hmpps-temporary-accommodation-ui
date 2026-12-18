@@ -2,6 +2,7 @@ import {
   dutyToReferLocalAuthorityAreaNameFromApplication,
   dutyToReferSubmissionDateFromApplication,
   eligibilityReasonFromApplication,
+  eligibilityOverrideFromApplication,
   getOutOfRegionDataFromApplication,
   hasHistoryOfArsonFromApplication,
   isApplicationEligibleFromApplication,
@@ -188,6 +189,53 @@ describe('reportDataFromApplication', () => {
         },
       })
       expect(eligibilityReasonFromApplication(application)).toEqual('homelessFromCustody')
+    })
+
+    describe('eligibilityOverrideFromApplication', () => {
+      const answers = {
+        exceptionReason: 'femaleEarlyReferral',
+        otherDetail: 'Supporting details',
+        managerName: 'Manager name',
+      }
+
+      it('maps exception answers for an application with a referrer', () => {
+        const application = {
+          ...applicationFactory.build({ data: { 'eligibility-exception': { 'eligibility-reason': answers } } }),
+          referredBy: 'FAMA',
+        }
+
+        expect(eligibilityOverrideFromApplication(application)).toEqual({
+          reason: 'femaleEarlyReferral',
+          supportingInformation: 'Supporting details',
+          approvingManagerName: 'Manager name',
+        })
+      })
+
+      it('omits the override when there is no referrer, even if exception answers exist', () => {
+        const application = applicationFactory.build({
+          data: { 'eligibility-exception': { 'eligibility-reason': answers } },
+        })
+
+        expect(eligibilityOverrideFromApplication(application)).toBeUndefined()
+      })
+
+      it.each([
+        ['missing answers', undefined],
+        ['unknown reason', { ...answers, exceptionReason: 'invalid' }],
+        ['missing supporting information', { ...answers, otherDetail: '' }],
+        ['missing manager name', { ...answers, managerName: '' }],
+      ])('throws for %s on a referred application', (_description, exceptionAnswers) => {
+        const application = {
+          ...applicationFactory.build({
+            data: { 'eligibility-exception': { 'eligibility-reason': exceptionAnswers } },
+          }),
+          referredBy: 'FAMA',
+        }
+
+        expect(() => eligibilityOverrideFromApplication(application)).toThrow(
+          new SessionDataError('No application eligibility exception data'),
+        )
+      })
     })
 
     it('throws an error when the eligibility data is not present', () => {

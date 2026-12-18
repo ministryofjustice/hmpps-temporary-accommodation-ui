@@ -89,7 +89,19 @@ describe('ApplicationService', () => {
       expect(result).toEqual(application)
 
       expect(applicationClientFactory).toHaveBeenCalledWith(callConfig)
-      expect(applicationClient.create).toHaveBeenCalledWith(application.person.crn, offence)
+      expect(applicationClient.create).toHaveBeenCalledWith(application.person.crn, offence, undefined, undefined)
+    })
+
+    it('passes FAMA referral details to the client', async () => {
+      const application = applicationFactory.build()
+      const offence = activeOffenceFactory.build()
+      const callConfig = { token: 'some-token' } as CallConfig
+      applicationClient.create.mockResolvedValue(application)
+
+      expect(await service.createApplication(callConfig, application.person.crn, offence, 'FAMA', 'eligible')).toEqual(
+        application,
+      )
+      expect(applicationClient.create).toHaveBeenCalledWith(application.person.crn, offence, 'FAMA', 'eligible')
     })
   })
 

@@ -14,10 +14,16 @@ import { getApplicationSubmissionData, getApplicationUpdateData } from '../utils
 export default class ApplicationService {
   constructor(private readonly applicationClientFactory: RestClientBuilder<ApplicationClient>) {}
 
-  async createApplication(callConfig: CallConfig, crn: string, activeOffence: ActiveOffence): Promise<Application> {
+  async createApplication(
+    callConfig: CallConfig,
+    crn: string,
+    activeOffence: ActiveOffence,
+    referredBy?: string,
+    referralContext?: string,
+  ): Promise<Application> {
     const applicationClient = this.applicationClientFactory(callConfig)
 
-    const application = await applicationClient.create(crn, activeOffence)
+    const application = await applicationClient.create(crn, activeOffence, referredBy, referralContext)
 
     return application
   }

@@ -61,4 +61,28 @@ describe('getApplicationSubmissionData', () => {
     expect(result.outOfRegionProbationRegionId).toBe('region123')
     expect(result.outOfRegionPduId).toBe('pdu123')
   })
+
+  it('includes the eligibility override when the application has a referrer', () => {
+    const application = {
+      ...applicationFactory.build({
+        data: {
+          ...applicationDataJson,
+          'eligibility-exception': {
+            'eligibility-reason': {
+              exceptionReason: 'other',
+              otherDetail: 'Supporting details',
+              managerName: 'Manager name',
+            },
+          },
+        },
+      }),
+      referredBy: 'FAMA',
+    }
+
+    expect(getApplicationSubmissionData(application).eligibilityOverride).toEqual({
+      reason: 'other',
+      supportingInformation: 'Supporting details',
+      approvingManagerName: 'Manager name',
+    })
+  })
 })

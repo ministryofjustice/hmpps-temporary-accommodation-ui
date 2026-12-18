@@ -17,14 +17,8 @@ export default function routes(controllers: Controllers, router: Router): Router
   get(paths.applications.start.pattern, applicationsController.start(), { auditEvent: 'VIEW_APPLICATION_START' })
   get(paths.applications.index.pattern, applicationsController.index(), { auditEvent: 'VIEW_APPLICATIONS_LIST' })
   get(paths.applications.new.pattern, applicationsController.new(), { auditEvent: 'VIEW_APPLICATION_NEW' })
-  get(paths.applications.newOverride.pattern, applicationsController.newOverride(), {
-    auditEvent: 'GET_APPLICATION_NEW_OVERRIDE',
-  })
-  get(paths.applications.overrideReason.pattern, applicationsController.override(), {
-    auditEvent: 'GET_APPLICATION_OVERRIDE',
-  })
-  post(paths.applications.overrideReason.pattern, applicationsController.submitOverride(), {
-    auditEvent: 'POST_APPLICATION_OVERRIDE',
+  get(paths.applications.famaOverride.pattern, applicationsController.confirmOverride(), {
+    auditEvent: 'GET_APPLICATION_FAMA_OVERRIDE',
   })
   get(paths.applications.show.pattern, applicationsController.show(), { auditEvent: 'VIEW_APPLICATION' })
   get(paths.applications.full.pattern, applicationsController.full(), { auditEvent: 'VIEW_FULL_APPLICATION' })

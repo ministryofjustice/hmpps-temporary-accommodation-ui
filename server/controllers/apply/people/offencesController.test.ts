@@ -30,6 +30,23 @@ describe('OffencesController', () => {
   })
 
   describe('selectOffence', () => {
+    it('passes referral query values to the offence selection page', async () => {
+      const person = personFactory.build()
+      const offences = activeOffenceFactory.buildList(2)
+      const referral = { referredBy: 'FAMA', referralContext: 'eligible' }
+      request = createMock<Request>({ params: { crn: person.crn }, query: referral })
+      personService.findByCrn.mockResolvedValue(person)
+      personService.getOffences.mockResolvedValue(offences)
+
+      await offencesController.selectOffence()(request, response, next)
+
+      expect(response.render).toHaveBeenCalledWith('applications/people/selectOffence', {
+        person,
+        offences,
+        referral,
+      })
+    })
+
     it('should return the a list of offences for the person', async () => {
       const person = personFactory.build()
       const offences = activeOffenceFactory.buildList(5)
@@ -44,6 +61,7 @@ describe('OffencesController', () => {
       expect(response.render).toHaveBeenCalledWith('applications/people/selectOffence', {
         person,
         offences,
+        referral: {},
       })
 
       expect(personService.findByCrn).toHaveBeenCalledWith(callConfig, 'some-crn')

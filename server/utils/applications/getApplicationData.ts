@@ -10,6 +10,7 @@ import {
   dutyToReferOutcomeFromApplication,
   dutyToReferSubmissionDateFromApplication,
   eligibilityReasonFromApplication,
+  eligibilityOverrideFromApplication,
   getOutOfRegionDataFromApplication,
   hasHistoryOfArsonFromApplication,
   isApplicationEligibleFromApplication,
@@ -31,6 +32,7 @@ export const getApplicationUpdateData = (application: Application): UpdateApplic
 }
 
 export const getApplicationSubmissionData = (application: Application): SubmitApplication => {
+  const eligibilityOverride = eligibilityOverrideFromApplication(application)
   const applicationData = {
     translatedDocument: application.document,
     arrivalDate: arrivalDateFromApplication(application),
@@ -42,6 +44,7 @@ export const getApplicationSubmissionData = (application: Application): SubmitAp
     needsAccessibleProperty: needsAccessiblePropertyFromApplication(application),
     isApplicationEligible: isApplicationEligibleFromApplication(application),
     eligibilityReason: eligibilityReasonFromApplication(application),
+    ...(eligibilityOverride && { eligibilityOverride }),
     personReleaseDate: personReleaseDateFromApplication(application),
     isRegisteredSexOffender: isRegisteredSexOffenderFromApplication(application),
     isHistoryOfSexualOffence: isHistoryOfSexualOffenceFromApplication(application),

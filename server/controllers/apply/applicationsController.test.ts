@@ -12,13 +12,7 @@ import {
   referralHistorySystemNoteFactory,
   risksFactory,
 } from '../../testutils/factories'
-import {
-  catchValidationErrorOrPropogate,
-  fetchErrorsAndUserInput,
-  generateErrorMessages,
-  generateErrorSummary,
-  insertGenericError,
-} from '../../utils/validation'
+import { catchValidationErrorOrPropogate, fetchErrorsAndUserInput, insertGenericError } from '../../utils/validation'
 import ApplicationsController from './applicationsController'
 
 import config from '../../config'
@@ -54,169 +48,85 @@ describe('applicationsController', () => {
     ;(extractCallConfig as jest.MockedFn<typeof extractCallConfig>).mockReturnValue(callConfig)
   })
 
-  describe.each([
-    ['newOverride', 'applications/pages/eligibility-override/confirm'],
-    ['override', 'applications/pages/eligibility-override/submit'],
-  ] as const)('%s', (method, view) => {
+  describe('confirmOverride', () => {
     const person = personFactory.build()
+    const offence = activeOffenceFactory.build()
+    const referral = { referredBy: 'FAMA', referralContext: 'eligible' }
 
     beforeEach(() => {
       jest.clearAllMocks()
       personService.findByCrn.mockResolvedValue(person)
+      personService.getOffences.mockResolvedValue([offence])
     })
 
-    it('redirects to the referrals list when the CRN is missing', async () => {
-      request = createMock<Request>({ query: {} })
+    it('maps the FAMA context query to the confirmation page', async () => {
+      request = createMock<Request>({
+        query: { crn: person.crn, context: 'eligible' },
+      })
 
-      await applicationsController[method]()(request, response, next)
+      await applicationsController.confirmOverride()(request, response, next)
+
+      expect(response.render).toHaveBeenCalledWith(
+        'applications/pages/eligibility-exception/confirm-details',
+        expect.objectContaining({ crn: person.crn, offenceId: offence.offenceId, referral }),
+      )
+    })
+
+    it('redirects to referrals when no context is provided', async () => {
+      request = createMock<Request>({ query: { crn: person.crn } })
+
+      await applicationsController.confirmOverride()(request, response, next)
 
       expect(response.redirect).toHaveBeenCalledWith(paths.applications.index.pattern)
       expect(personService.findByCrn).not.toHaveBeenCalled()
     })
 
-    it('renders the page for the requested person', async () => {
-      request = createMock<Request>({ query: { crn: person.crn } })
+    it('redirects to referrals when the CRN is absent', async () => {
+      request = createMock<Request>({ query: { context: 'eligible' } })
 
-      await applicationsController[method]()(request, response, next)
+      await applicationsController.confirmOverride()(request, response, next)
 
-      expect(personService.findByCrn).toHaveBeenCalledWith(callConfig, person.crn)
+      expect(response.redirect).toHaveBeenCalledWith(paths.applications.index.pattern)
+      expect(personService.findByCrn).not.toHaveBeenCalled()
+    })
+
+    it('does not preselect an offence when there are multiple offences', async () => {
+      personService.getOffences.mockResolvedValue([offence, activeOffenceFactory.build()])
+      request = createMock<Request>({ query: { crn: person.crn, context: 'eligible' } })
+
+      await applicationsController.confirmOverride()(request, response, next)
+
       expect(response.render).toHaveBeenCalledWith(
-        view,
-        method === 'newOverride'
-          ? { person, date: DateFormats.dateObjtoUIDate(new Date()) }
-          : { person, crn: person.crn },
+        'applications/pages/eligibility-exception/confirm-details',
+        expect.objectContaining({ offenceId: null, referral }),
       )
     })
 
-    it('propagates person lookup failures', async () => {
-      const error = new Error('Person lookup failed')
-      request = createMock<Request>({ query: { crn: person.crn } })
-      personService.findByCrn.mockRejectedValue(error)
+    it('renders guidance on a missing NOMS number when the offences lookup returns 404', async () => {
+      personService.getOffences.mockRejectedValue(<SanitisedError>{ data: { status: 404 } })
+      request = createMock<Request>({ query: { crn: person.crn, context: 'eligible' } })
 
-      await expect(applicationsController[method]()(request, response, next)).rejects.toBe(error)
-    })
-  })
+      await applicationsController.confirmOverride()(request, response, next)
 
-  describe('submitOverride', () => {
-    const person = personFactory.build()
-    const validation = jest.requireActual<typeof import('../../utils/validation')>('../../utils/validation')
-
-    beforeEach(() => {
-      jest.clearAllMocks()
-      personService.findByCrn.mockResolvedValue(person)
-      ;(generateErrorMessages as jest.MockedFn<typeof generateErrorMessages>).mockImplementation(
-        validation.generateErrorMessages,
-      )
-      ;(generateErrorSummary as jest.MockedFn<typeof generateErrorSummary>).mockImplementation(
-        validation.generateErrorSummary,
-      )
+      expect(response.render).toHaveBeenCalledWith('applications/people/missingNoms')
     })
 
-    it.each([
-      [
-        {},
-        {
-          overrideReason: 'Select a reason for applying for a CAS placement',
-          otherDetail: 'Enter details about selected reasons',
-          overrideManagerName: 'Enter senior manager’s name',
-        },
-      ],
-      [
-        { overrideReason: 'other', otherDetail: '  ', overrideManagerName: 'Manager' },
-        { otherDetail: 'Enter details about selected reasons' },
-      ],
-      [
-        { overrideReason: 'femaleEarlyReferral', otherDetail: 'Details', overrideManagerName: '  ' },
-        { overrideManagerName: 'Enter senior manager’s name' },
-      ],
-      [
-        { overrideReason: 'invalid', otherDetail: 'Details', overrideManagerName: 'Manager' },
-        { overrideReason: 'Select a reason for applying for a CAS placement' },
-      ],
-      [
-        { overrideReason: ['other'], otherDetail: ['Details'], overrideManagerName: ['Manager'] },
-        {
-          overrideReason: 'Select a reason for applying for a CAS placement',
-          otherDetail: 'Enter details about selected reasons',
-          overrideManagerName: 'Enter senior manager’s name',
-        },
-      ],
-      [
-        { overrideReason: 'accommodationChange', overrideManagerName: 'Manager' },
-        { otherDetail: 'Enter details about selected reasons' },
-      ],
-    ])('renders only the errors for invalid input %#', async (input, errors) => {
-      const body = { crn: person.crn, ...input }
-      request = createMock<Request>({ body })
+    it.each(['findByCrn', 'getOffences'] as const)('propagates %s failures', async method => {
+      const error = new Error('Lookup failed')
+      personService[method].mockRejectedValue(error)
+      request = createMock<Request>({ query: { crn: person.crn, context: 'eligible' } })
 
-      await applicationsController.submitOverride()(request, response, next)
+      await expect(applicationsController.confirmOverride()(request, response, next)).rejects.toBe(error)
+      expect(response.render).not.toHaveBeenCalled()
+    })
 
-      expect(response.render).toHaveBeenCalledWith('applications/pages/eligibility-override/submit', {
-        crn: person.crn,
-        person,
-        userInput: body,
-        errors: validation.generateErrorMessages(errors),
-        errorSummary: validation.generateErrorSummary(errors),
+    it('rejects invalid context query values', async () => {
+      request = createMock<Request>({ query: { crn: person.crn, context: ['eligible', 'other'] } })
+
+      await expect(applicationsController.confirmOverride()(request, response, next)).rejects.toMatchObject({
+        status: 400,
       })
-      expect(personService.findByCrn).toHaveBeenCalledWith(callConfig, person.crn)
-      expect(personService.getOffences).not.toHaveBeenCalled()
-      expect(applicationService.createApplication).not.toHaveBeenCalled()
-    })
-
-    it.each(['femaleEarlyReferral', 'accommodationChange', 'other'])(
-      'creates a referral with a valid %s reason and one offence',
-      async overrideReason => {
-        const offence = activeOffenceFactory.build()
-        const application = applicationFactory.build()
-        request = createMock<Request>({
-          body: { crn: person.crn, overrideReason, otherDetail: 'Details', overrideManagerName: 'Manager' },
-        })
-        personService.getOffences.mockResolvedValue([offence])
-        applicationService.createApplication.mockResolvedValue(application)
-        ;(firstPageOfApplicationJourney as jest.Mock).mockReturnValue('/first-page')
-
-        await applicationsController.submitOverride()(request, response, next)
-
-        expect(personService.getOffences).toHaveBeenCalledWith(callConfig, person.crn)
-        expect(applicationService.createApplication).toHaveBeenCalledWith(callConfig, person.crn, offence)
-        expect(request.session.application).toEqual(application)
-        expect(firstPageOfApplicationJourney).toHaveBeenCalledWith(application)
-        expect(response.redirect).toHaveBeenCalledWith('/first-page')
-      },
-    )
-
-    it('propagates offence lookup failures without creating a referral', async () => {
-      const error = new Error('Offence lookup failed')
-      request = createMock<Request>({
-        body: { crn: person.crn, overrideReason: 'other', otherDetail: 'Details', overrideManagerName: 'Manager' },
-      })
-      personService.getOffences.mockRejectedValue(error)
-
-      await expect(applicationsController.submitOverride()(request, response, next)).rejects.toBe(error)
-      expect(applicationService.createApplication).not.toHaveBeenCalled()
-    })
-
-    it('propagates person lookup failures without fetching offences', async () => {
-      const error = new Error('Person lookup failed')
-      request = createMock<Request>({
-        body: { crn: person.crn, overrideReason: 'other', otherDetail: 'Details', overrideManagerName: 'Manager' },
-      })
-      personService.findByCrn.mockRejectedValue(error)
-
-      await expect(applicationsController.submitOverride()(request, response, next)).rejects.toBe(error)
-      expect(personService.getOffences).not.toHaveBeenCalled()
-    })
-
-    it('propagates creation failures without redirecting', async () => {
-      const error = new Error('Creation failed')
-      request = createMock<Request>({
-        body: { crn: person.crn, overrideReason: 'other', otherDetail: 'Details', overrideManagerName: 'Manager' },
-      })
-      personService.getOffences.mockResolvedValue([activeOffenceFactory.build()])
-      applicationService.createApplication.mockRejectedValue(error)
-
-      await expect(applicationsController.submitOverride()(request, response, next)).rejects.toBe(error)
-      expect(response.redirect).not.toHaveBeenCalled()
+      expect(personService.findByCrn).not.toHaveBeenCalled()
     })
   })
 
@@ -458,12 +368,43 @@ describe('applicationsController', () => {
     const offences = activeOffenceFactory.buildList(2)
 
     beforeEach(() => {
+      jest.clearAllMocks()
       request = createMock<Request>()
       request.body.crn = 'some-crn'
       request.body.offenceId = offences[0].offenceId
 
       personService.getOffences.mockResolvedValue(offences)
       applicationService.createApplication.mockResolvedValue(application)
+    })
+
+    it('passes submitted referral values rather than query values to application creation', async () => {
+      request = createMock<Request>({
+        query: { referredBy: 'ignored', referralContext: 'ignored' },
+        body: { crn: 'some-crn', offenceId: offences[0].offenceId, referredBy: 'FAMA', referralContext: 'eligible' },
+      })
+
+      await applicationsController.create()(request, response, next)
+
+      expect(applicationService.createApplication).toHaveBeenCalledWith(
+        callConfig,
+        'some-crn',
+        offences[0],
+        'FAMA',
+        'eligible',
+      )
+    })
+
+    it('preserves referral values in the offence selection redirect', async () => {
+      request.body.offenceId = null
+      request.body.referredBy = 'FAMA'
+      request.body.referralContext = 'eligible'
+
+      await applicationsController.create()(request, response, next)
+
+      expect(response.redirect).toHaveBeenCalledWith(
+        '/referrals/people/some-crn/select-offence?referredBy=FAMA&referralContext=eligible',
+      )
+      expect(applicationService.createApplication).not.toHaveBeenCalled()
     })
 
     it('creates an application and redirects to the first page of the first step', async () => {
@@ -474,7 +415,13 @@ describe('applicationsController', () => {
 
       await requestHandler(request, response, next)
 
-      expect(applicationService.createApplication).toHaveBeenCalledWith(callConfig, 'some-crn', offences[0])
+      expect(applicationService.createApplication).toHaveBeenCalledWith(
+        callConfig,
+        'some-crn',
+        offences[0],
+        undefined,
+        undefined,
+      )
       expect(firstPageOfApplicationJourney).toHaveBeenCalledWith(application)
       expect(response.redirect).toHaveBeenCalledWith(firstPage)
     })

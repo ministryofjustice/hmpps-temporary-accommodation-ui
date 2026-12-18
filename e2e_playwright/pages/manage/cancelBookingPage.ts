@@ -2,14 +2,12 @@ import { Page, expect } from '@playwright/test'
 import { BasePage } from '../basePage'
 
 export class CancelBookingPage extends BasePage {
-  static async initialise(page: Page, bedspaceUnarchiveDate: string) {
-    await expect(page.locator('h1')).toContainText(
-      `Cancel booking`,
-    )
+  static async initialise(page: Page) {
+    await expect(page.locator('h1')).toContainText(`Cancel booking`)
     return new CancelBookingPage(page)
   }
 
-   async enterCancellationDate(date: Date) {
+  async enterCancellationDate(date: Date) {
     const dateGroup = this.page.getByRole('group', { name: 'When was this booking cancelled?' })
     await dateGroup.getByLabel('Day').fill(date.getDate().toString())
     await dateGroup.getByLabel('Month').fill((date.getMonth() + 1).toString())

@@ -50,5 +50,4 @@ export class BookingShowPage extends BasePage {
     await this.page.getByRole('button').getByText('Actions').click()
     await this.page.getByText('Change arrival date').click()
   }
-
 }

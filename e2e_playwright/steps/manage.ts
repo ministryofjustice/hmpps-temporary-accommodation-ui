@@ -536,7 +536,7 @@ export const createBookingForExistingBedspace = async (
 export const cancelBookingWithStatus = async (page: Page, status: string) => {
   const bookingShowPage = await BookingShowPage.initialise(page)
   await bookingShowPage.clickCancelBookingButton()
-  const cancelBookingPage = await CancelBookingPage.initialise(page, '')
+  const cancelBookingPage = await CancelBookingPage.initialise(page)
   await cancelBookingPage.assertBookingStatus(status)
   await cancelBookingPage.enterCancellationDate(new Date())
   await cancelBookingPage.selectCancellationReason()

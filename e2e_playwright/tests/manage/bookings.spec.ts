@@ -54,7 +54,10 @@ test('Creating a booking, confirming, marking as arrived, extending, and marking
   await markBookingAsDeparted(page)
 })
 
-test("Creating a booking, confirming, marking as arrived, change arrival, change arrival error", async ({ page, assessor }) => {
+test('Creating a booking, confirming, marking as arrived, change arrival, change arrival error', async ({
+  page,
+  assessor,
+}) => {
   await signIn(page, assessor)
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
@@ -67,7 +70,7 @@ test("Creating a booking, confirming, marking as arrived, change arrival, change
   await changeArrivalDate(page)
 })
 
-test("Creating a booking, confirming, marking as arrived, and reporting an overstay", async ({ page, assessor }) => {
+test('Creating a booking, confirming, marking as arrived, and reporting an overstay', async ({ page, assessor }) => {
   await signIn(page, assessor)
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())

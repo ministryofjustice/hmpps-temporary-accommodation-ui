@@ -23,9 +23,6 @@
     "test:integration:ui": "npm run start-test-wiremock && start-server-and-test start-feature:dev http://localhost:3007/ping int-test-ui",
     "int-test": "cypress run --config video=false $TEST_RUN_ARGS",
     "int-test-ui": "cypress open --e2e --browser electron",
-    "test:e2e": "export $(cat e2e.env) && cypress run -C cypress.config.e2e.ts --config baseUrl=http://localhost:3000",
-    "test:e2e:ui": "export $(cat e2e.env) && cypress open --e2e --browser chrome -C cypress.config.e2e.ts --config baseUrl=http://localhost:3000",
-    "test:e2e:ci": "cypress run -C cypress.config.e2e.ts",
     "test:playwright:e2e:ci": "npx playwright test --config ./e2e_playwright/playwright.config.ts --project=dev",
     "test:playwright:e2e:ui": "npm run test:playwright:e2e:ci -- --ui",
     "test:playwright:e2e:local": "npx playwright test --config ./e2e_playwright/playwright.config.ts --project=local",
@@ -122,16 +119,6 @@
       "prettier --write"
     ]
   },
-  "cypress-cucumber-preprocessor": {
-    "stepDefinitions": "e2e/tests/stepDefinitions/**/*.ts",
-    "nonGlobalStepDefinitions": false,
-    "cucumberJson": {
-      "generate": true,
-      "outputFolder": "e2e/cucumber-json",
-      "filePrefix": "",
-      "fileSuffix": ".cucumber"
-    }
-  },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
     "@microsoft/applicationinsights-web": "^3.3.5",
@@ -184,9 +171,6 @@
     "url-value-parser": "^2.2.0"
   },
   "devDependencies": {
-    "@badeball/cypress-cucumber-preprocessor": "^28.0.0",
-    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.1",
-    "@esbuild-plugins/node-modules-polyfill": "^0.2.2",
     "@golevelup/ts-jest": "^0.5.0",
     "@ministryofjustice/eslint-config-hmpps": "1.0.2",
     "@pact-foundation/pact": "^17.1.4",

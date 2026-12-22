@@ -70,7 +70,6 @@ web_modules/
 
 # dotenv environment variables file
 .env
-e2e.env
 e2e_playwright.env
 
 # parcel-bundler cache (https://parceljs.org/)
@@ -128,8 +127,6 @@ integration_tests/videos/
 integration_tests/screenshots/
 */*.iml
 **/Chart.lock
-/e2e/screenshots
-/e2e/videos
 cypress/downloads/
 /tmp
 

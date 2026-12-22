@@ -43,7 +43,7 @@ npm run lint:fix
 npm run typecheck                 # tsc for app and integration_tests
 npm test                          # jest; run one file with: npx jest path/to/file.test.ts
 npm run test:integration       # Cypress against wiremock (needs Docker); `test:integration:ui` for interactive
-npm run test:e2e               # Cypress e2e (`e2e/`, `cypress.config.e2e.ts`, needs `e2e.env`); Playwright lives in `e2e_playwright/` (`test:playwright:e2e:*`)
+npm run test:playwright:e2e:ci # Playwright e2e against dev (`e2e_playwright/`); `test:playwright:e2e:local` for ap-tools
 ```
 
 Build: `npm run build` (sass + `tsc` + copy views – no esbuild). Dev server: `npm run start:dev` (tsc/sass/views watchers + nodemon). Run the full local stack (API, Postgres, Redis, wiremock) with `ap-tools` from `hmpps-approved-premises-tools`.

@@ -14,6 +14,13 @@ export class ExtendOrShortenBookingPage extends BasePage {
     await dateGroup.getByLabel('Year').fill(date.getFullYear().toString())
   }
 
+  async clearDepartureDate() {
+    const dateGroup = this.page.getByRole('group', { name: 'What is the new departure date?' })
+    await dateGroup.getByLabel('Day').fill('')
+    await dateGroup.getByLabel('Month').fill('')
+    await dateGroup.getByLabel('Year').fill('')
+  }
+
   async submitAndExpectSuccess() {
     await this.clickSubmit('Submit')
   }

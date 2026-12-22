@@ -15,6 +15,13 @@ export class MarkBookingAsDepartedPage extends BasePage {
     await dateGroup.getByLabel('Year').fill(date.getFullYear().toString())
   }
 
+  async clearDepartureDate() {
+    const dateGroup = this.page.getByRole('group', { name: 'What was the departure date?' })
+    await dateGroup.getByLabel('Day').fill('')
+    await dateGroup.getByLabel('Month').fill('')
+    await dateGroup.getByLabel('Year').fill('')
+  }
+
   async selectDepartureReason() {
     await this.selectOptionAtRandom('What was the departure reason?')
   }

@@ -31,6 +31,7 @@ import { BookingNewPage } from '../pages/manage/bookingNewPage'
 import { BookingSelectAssessmentPage } from '../pages/manage/bookingSelectAssessmentPage'
 import { BookingConfirmPage } from '../pages/manage/bookingConfirmPage'
 import { BookingShowPage } from '../pages/manage/bookingShowPage'
+import { BookingSearchPage, BookingSearchStatus } from '../pages/manage/bookingSearchPage'
 import { BookingTurnaroundPage } from '../pages/manage/bookingTurnaroundPage'
 import { AddVoidBedspacePage } from '../pages/manage/addVoidBedspacePage'
 import { EditVoidBedspacePage } from '../pages/manage/editVoidBedspacePage'
@@ -533,6 +534,53 @@ export const createBookingForExistingBedspace = async (
   return newBooking
 }
 
+export const createBookingForExistingBedspaceWithError = async (
+  page: Page,
+  premisesId: string,
+  bedspaceId: string,
+  bookingOverrides: Partial<Cas3NewBooking> = {},
+) => {
+  await ViewBedspacePage.goto(page, premisesId, bedspaceId)
+  const viewBedspacePage = new ViewBedspacePage(page)
+  await viewBedspacePage.clickBookBedspaceLink()
+
+  const newBooking = cas3NewBookingFactory.build({ crn: bookingPersonCrn, ...bookingOverrides })
+  const bookingNewPage = await BookingNewPage.initialise(page)
+  await bookingNewPage.enterCrn(newBooking.crn)
+  await bookingNewPage.clickSubmit('Continue')
+  await bookingNewPage.shouldShowErrorSummary(['You must enter a start date', 'You must enter an end date'])
+}
+
+export const attemptCreateConflictingBooking = async (
+  page: Page,
+  premisesId: string,
+  bedspaceId: string,
+  conflictingBooking: Cas3NewBooking,
+) => {
+  await ViewBedspacePage.goto(page, premisesId, bedspaceId)
+  const viewBedspacePage = new ViewBedspacePage(page)
+  await viewBedspacePage.clickBookBedspaceLink()
+
+  const bookingNewPage = await BookingNewPage.initialise(page)
+  await bookingNewPage.enterCrn(conflictingBooking.crn)
+  await bookingNewPage.enterStartDate(DateFormats.isoToDateObj(conflictingBooking.arrivalDate))
+  await bookingNewPage.enterEndDate(DateFormats.isoToDateObj(conflictingBooking.departureDate))
+  await bookingNewPage.clickSubmit('Continue')
+
+  const bookingSelectAssessmentPage = await BookingSelectAssessmentPage.initialise(page)
+  await bookingSelectAssessmentPage.continueWithoutLinkingReferral()
+  await bookingSelectAssessmentPage.clickSubmit('Continue')
+
+  const bookingConfirmPage = await BookingConfirmPage.initialise(page)
+  await bookingConfirmPage.clickSubmit('Submit')
+
+  const bookingNewPageWithError = await BookingNewPage.initialise(page)
+  await bookingNewPageWithError.shouldShowErrorSummary([
+    'This bedspace is not available for the dates entered',
+    'They conflict with an existing booking',
+  ])
+}
+
 export const cancelBookingWithStatus = async (page: Page, status: string) => {
   const bookingShowPage = await BookingShowPage.initialise(page)
   await bookingShowPage.clickCancelBookingButton()
@@ -542,6 +590,18 @@ export const cancelBookingWithStatus = async (page: Page, status: string) => {
   await cancelBookingPage.selectCancellationReason()
   await cancelBookingPage.clickSubmit()
   await cancelBookingPage.assertBookingCancellation()
+}
+
+export const cancelBookingWithStatusAndError = async (page: Page, status: string) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickCancelBookingButton()
+  const cancelBookingPage = await CancelBookingPage.initialise(page)
+  await cancelBookingPage.assertBookingStatus(status)
+  await cancelBookingPage.clickSubmit()
+  await cancelBookingPage.shouldShowErrorSummary([
+    'You must enter a valid cancellation date',
+    'You must choose a cancellation reason',
+  ])
 }
 
 export const editBookingTurnaround = async (page: Page, newWorkingDays: number) => {
@@ -578,6 +638,20 @@ export const markBookingAsActive = async (page: Page) => {
   await updatedBookingShowPage.shouldShowBanner('Booking marked as active')
 }
 
+export const markBookingAsActiveWithWError = async (page: Page) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickMarkAsActiveButton()
+
+  const markBookingAsActivePage = await MarkBookingAsActivePage.initialise(page)
+  await markBookingAsActivePage.clearDepartureDate()
+  await markBookingAsActivePage.clearArrivalDate()
+  await markBookingAsActivePage.clickSubmit()
+  await markBookingAsActivePage.shouldShowErrorSummary([
+    'You must enter a start date',
+    'You must enter an expected departure date',
+  ])
+}
+
 export const extendOrShortenBooking = async (page: Page) => {
   const bookingShowPage = await BookingShowPage.initialise(page)
   await bookingShowPage.clickExtendOrShortenBookingButton()
@@ -588,6 +662,16 @@ export const extendOrShortenBooking = async (page: Page) => {
 
   const updatedBookingShowPage = await BookingShowPage.initialise(page)
   await updatedBookingShowPage.shouldShowBanner('Booking departure date changed')
+}
+
+export const extendOrShortenBookingWithError = async (page: Page) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickExtendOrShortenBookingButton()
+
+  const extendOrShortenBookingPage = await ExtendOrShortenBookingPage.initialise(page)
+  await extendOrShortenBookingPage.clearDepartureDate()
+  await extendOrShortenBookingPage.clickSubmit()
+  await extendOrShortenBookingPage.shouldShowErrorSummary(['You must enter a new departure date'])
 }
 
 export const markBookingAsDeparted = async (page: Page) => {
@@ -604,6 +688,20 @@ export const markBookingAsDeparted = async (page: Page) => {
   await updatedBookingShowPage.shouldShowBanner('Booking marked as departed')
 }
 
+export const markBookingAsDepartedWithError = async (page: Page) => {
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.clickMarkAsDepartedButton()
+
+  const markBookingAsDepartedPage = await MarkBookingAsDepartedPage.initialise(page)
+  await markBookingAsDepartedPage.clearDepartureDate()
+  await markBookingAsDepartedPage.clickSubmit()
+  await markBookingAsDepartedPage.shouldShowErrorSummary([
+    'You must enter a departure date and time',
+    'You must choose a departure reason',
+    'You must choose a move on category',
+  ])
+}
+
 export const changeArrivalDate = async (page: Page) => {
   const bookingShowPage = await BookingShowPage.initialise(page)
   await bookingShowPage.clickChangeArrivalDateButton()
@@ -616,6 +714,39 @@ export const changeArrivalDate = async (page: Page) => {
 
   const updatedBookingShowPage = await BookingShowPage.initialise(page)
   await updatedBookingShowPage.shouldShowBanner('Arrival updated')
+}
+
+export const visitBookingSearch = async (page: Page) => {
+  const dashboard = await visitDashboard(page)
+  await dashboard.clickViewBookingsLink()
+  return BookingSearchPage.initialise(page, 'provisional')
+}
+
+export const viewBookingInSearchResults = async (
+  page: Page,
+  premisesId: string,
+  bedspaceId: string,
+  bookingId: string,
+  booking: Cas3NewBooking,
+  status: BookingSearchStatus = 'provisional',
+) => {
+  let bookingSearchPage = await visitBookingSearch(page)
+  await bookingSearchPage.checkBookingStatus('provisional')
+
+  if (status !== 'provisional') {
+    await bookingSearchPage.clickOtherBookingStatusLink(status)
+    bookingSearchPage = await BookingSearchPage.initialise(page, status)
+    await bookingSearchPage.checkBookingStatus(status)
+  }
+
+  await bookingSearchPage.searchByCrnOrName(booking.crn, status)
+  await bookingSearchPage.checkCrnOrNameSearchValue(booking.crn, status)
+  await bookingSearchPage.checkResultContainsCrn(booking.crn)
+
+  await BookingShowPage.goto(page, premisesId, bedspaceId, bookingId)
+  const bookingShowPage = await BookingShowPage.initialise(page)
+  await bookingShowPage.shouldShowCrn(booking.crn)
+  return bookingShowPage
 }
 
 export const extendDeparture = async (page: Page, arrivalDate: Date = new Date()) => {

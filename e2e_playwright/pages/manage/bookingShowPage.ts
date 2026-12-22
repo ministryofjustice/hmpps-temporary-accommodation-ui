@@ -7,6 +7,10 @@ export class BookingShowPage extends BasePage {
     return new BookingShowPage(page)
   }
 
+  static async goto(page: Page, premisesId: string, bedspaceId: string, bookingId: string) {
+    await page.goto(`/properties/${premisesId}/bedspaces/${bedspaceId}/bookings/${bookingId}`)
+  }
+
   async shouldShowCrn(crn: string) {
     await expect(this.page.locator('main')).toContainText(crn)
   }

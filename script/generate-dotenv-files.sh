@@ -17,8 +17,3 @@ resolve_secrets "$SCRIPT_DIR/../e2e_playwright.env.template" \
                 "$SCRIPT_DIR/../e2e_playwright.env" \
                 "hmpps-community-accommodation-dev" \
                 "${secret_names[@]}"
-
-resolve_secrets "$SCRIPT_DIR/../e2e.env.template" \
-                "$SCRIPT_DIR/../e2e.env" \
-                "hmpps-community-accommodation-dev" \
-                "${secret_names[@]}"

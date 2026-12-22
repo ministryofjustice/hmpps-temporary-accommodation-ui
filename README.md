@@ -16,7 +16,7 @@ When running the application for the first time, run the [generate-dotenv-files.
 
 Running the above script will generate two `.env` files required by the application:
 * [.env](.env) - this is blank initially but is required for the application to deploy as we use `dotenv` as an `npm` lib in this repo. This blank file will also enable you to override properties set in the `.env.cas3-ui` file in `AP tools` where we deploy the application (see the `Running the application` section below for more details on this)
-* [e2e.env](e2e.env) - this is used to load properties for the `Playwright` e2e suite (see the `E2E tests` section below for more details on this)
+* [e2e_playwright.env](e2e_playwright.env) - this is used to load properties for the `Playwright` e2e suite (see the `E2E tests` section below for more details on this)
 
 ## Running the application
 
@@ -42,18 +42,12 @@ The service should then be available at <http://localhost:3000>
 
 The same credentials used to login to the dev instance of the CAS3 UI should be used. For more information, see the [Dev & Test Users documentation](https://dsdmoj.atlassian.net/wiki/spaces/AP/pages/5624791477/Dev+Test+Users)
 
-For a quick glance at the user logins see the [e2e.env](e2e.env) file (see the `E2E tests` section below for more details on this file)
+For a quick glance at the user logins see the [e2e_playwright.env](e2e_playwright.env) file (see the `E2E tests` section below for more details on this file)
 
 * To stop the deployment:
 ```
 ap-tools server stop
 ```
-
-#### End-to-End tests (via Cypress)
-The [generate-dotenv-files.sh](script/generate-dotenv-files.sh) script run in the `Setup` section earlier generated a [e2e.env](e2e.env) by:
-* copying from the [e2e.env.template](e2e.env.template) file
-* swapping out the parameterized values in the template for real `Kubenetes` secrets for you. For more information, see the [Dev & Test Users documentation](https://dsdmoj.atlassian.net/wiki/spaces/AP/pages/5624791477/Dev+Test+Users)
-* this [e2e.env](e2e.env) loads all of the property values required by the `Cypress` e2e suite
 
 ### Running against UI/API hosted in your local dev environment (ap-tools)
 
@@ -65,10 +59,10 @@ ap-tools server start --cas3 --local-ui --local-api
 ```
 
 #### End-to-End tests (via Playwright)
-The [generate-dotenv-files.sh](script/generate-dotenv-files.sh) script run in the `Setup` section earlier generated a [e2e.env](e2e.env) by:
+The [generate-dotenv-files.sh](script/generate-dotenv-files.sh) script run in the `Setup` section earlier generated a [e2e_playwright.env](e2e_playwright.env) by:
 * copying from the [e2e_playwright.env.template](e2e_playwright.env.template) file
 * swapping out the parameterized values in the template for real `Kubenetes` secrets for you. For more information, see the [Dev & Test Users documentation](https://dsdmoj.atlassian.net/wiki/spaces/AP/pages/5624791477/Dev+Test+Users)
-* this [e2e.env](e2e.env) loads all of the property values required by the `Playwright` e2e suite
+* this [e2e_playwright.env](e2e_playwright.env) loads all of the property values required by the `Playwright` e2e suite
 
 ### Installation steps
 * Install Playwright:

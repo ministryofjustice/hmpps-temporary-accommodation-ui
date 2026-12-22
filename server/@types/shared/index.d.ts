@@ -58,6 +58,7 @@ export type { Cas3CharacteristicPair } from './models/Cas3CharacteristicPair';
 export type { Cas3Confirmation } from './models/Cas3Confirmation';
 export type { Cas3CostCentre } from './models/Cas3CostCentre';
 export type { Cas3Departure } from './models/Cas3Departure';
+export type { Cas3EligibilityOverrideDto } from './models/Cas3EligibilityOverrideDto';
 export type { Cas3Extension } from './models/Cas3Extension';
 export type { Cas3ExternalCurrentApplicationDto } from './models/Cas3ExternalCurrentApplicationDto';
 export type { Cas3ExternalLatestBookingDto } from './models/Cas3ExternalLatestBookingDto';

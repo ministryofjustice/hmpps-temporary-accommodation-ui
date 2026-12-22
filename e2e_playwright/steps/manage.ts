@@ -370,7 +370,7 @@ export const searchForExistingBedspace = async (page: Page, premisesId: string, 
   await bedspaceSearchPage.selectProbationDeliveryUnit(pdu)
   await bedspaceSearchPage.clickSubmit('Search')
 
-  await bedspaceSearchPage.shouldShowBedspaceResult(bedspaceReference)
+  await bedspaceSearchPage.shouldShowBedspaceResult(premisesId, bedspaceReference)
 }
 
 export const cancelArchiveBedspace = async (page: Page, bedspace: Bedspace, options: { date: Date }) => {

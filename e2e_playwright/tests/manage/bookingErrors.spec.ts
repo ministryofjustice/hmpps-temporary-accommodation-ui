@@ -14,19 +14,16 @@ import {
   markBookingAsActive,
 } from '../../steps/manage'
 import { getBedspace, getProperty } from '../../utils/manage'
-import { signIn } from '../../steps/signIn'
 import { DateFormats } from '../../../server/utils/dateUtils'
 
-test('Showing booking creation error', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Showing booking creation error', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())
   await createBookingForExistingBedspaceWithError(page, premisesId, newBedspaceId)
 })
 
-test('Showing booking creation conflict errors', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Showing booking creation conflict errors', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())
@@ -34,8 +31,7 @@ test('Showing booking creation conflict errors', async ({ page, assessor }) => {
   await attemptCreateConflictingBooking(page, premisesId, newBedspaceId, booking)
 })
 
-test('Showing booking cancellation errors', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Showing booking cancellation errors', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())
@@ -43,8 +39,7 @@ test('Showing booking cancellation errors', async ({ page, assessor }) => {
   await cancelBookingWithStatusAndError(page, 'Provisional')
 })
 
-test('Showing booking arrival errors', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Showing booking arrival errors', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())
@@ -55,8 +50,7 @@ test('Showing booking arrival errors', async ({ page, assessor }) => {
   await markBookingAsActiveWithWError(page)
 })
 
-test('Showing booking extension errors', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Showing booking extension errors', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())
@@ -68,8 +62,7 @@ test('Showing booking extension errors', async ({ page, assessor }) => {
   await extendOrShortenBookingWithError(page)
 })
 
-test('Showing booking departure errors', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Showing booking departure errors', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())

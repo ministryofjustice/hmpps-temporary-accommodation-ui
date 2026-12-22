@@ -1,5 +1,4 @@
 import { test } from '../../test'
-import { signIn } from '../../steps/signIn'
 import { bedspaceId, propertyId } from '../../utils/manage'
 import {
   markAssessmentReadyToPlace,
@@ -16,8 +15,7 @@ import {
 } from '../../steps/assess'
 
 test.describe.serial('Place or reject a referral', () => {
-  test('Booking a bedspace from an assessment', async ({ page, assessor }) => {
-    await signIn(page, assessor)
+  test('Booking a bedspace from an assessment', async ({ page }) => {
     const bedspace = await viewActiveBedspaceForPlacement(page, propertyId, bedspaceId)
     await returnToDashboard(page)
     await viewListOfAssessments(page)
@@ -26,8 +24,7 @@ test.describe.serial('Place or reject a referral', () => {
     await placeAssessment(page, assessmentId, bedspace)
   })
 
-  test('Rejecting an assessment', async ({ page, assessor }) => {
-    await signIn(page, assessor)
+  test('Rejecting an assessment', async ({ page }) => {
     await viewListOfReadyToPlaceAssessments(page)
     await viewReadyToPlaceAssessment(page)
     await rejectAssessmentWithReasonOther(page)

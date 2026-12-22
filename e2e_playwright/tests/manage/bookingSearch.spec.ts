@@ -1,5 +1,4 @@
 import { test } from '../../test'
-import { signIn } from '../../steps/signIn'
 import { DateFormats } from '../../../server/utils/dateUtils'
 import {
   confirmProvisionalBooking,
@@ -17,8 +16,7 @@ const getBookingId = (page: { url: () => string }) => {
   return bookingId
 }
 
-test('Finding a booking at each status via booking search', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Finding a booking at each status via booking search', async ({ page }) => {
   const newBedspaceId = await createBedspaceForExistingProperty(page, propertyId, getBedspace())
   const booking = await createBookingForExistingBedspace(page, propertyId, newBedspaceId, {
     arrivalDate: DateFormats.dateObjToIsoDate(new Date()),
@@ -37,8 +35,7 @@ test('Finding a booking at each status via booking search', async ({ page, asses
   await viewBookingInSearchResults(page, propertyId, newBedspaceId, bookingId, booking, 'departed')
 })
 
-test('Searching for a booking by CRN', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Searching for a booking by CRN', async ({ page }) => {
   const newBedspaceId = await createBedspaceForExistingProperty(page, propertyId, getBedspace())
   const booking = await createBookingForExistingBedspace(page, propertyId, newBedspaceId)
   const nonExistentCrn = 'N000000'

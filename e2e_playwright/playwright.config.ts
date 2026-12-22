@@ -1,6 +1,7 @@
 import { config } from 'dotenv'
 import { defineConfig, devices } from '@playwright/test'
 import { TestOptions } from '@temporary-accommodation-ui/e2e'
+import { authFile } from './utils/auth'
 
 config({
   path: `e2e_playwright.env`,
@@ -32,6 +33,7 @@ export default defineConfig<TestOptions>({
       use: {
         ...devices['Desktop Chrome'],
         baseURL: process.env.DEV_PLAYWRIGHT_BASE_URL,
+        storageState: authFile('dev'),
       },
       dependencies: ['setup-dev'],
     },
@@ -45,6 +47,7 @@ export default defineConfig<TestOptions>({
       use: {
         ...devices['Desktop Chrome'],
         baseURL: process.env.LOCAL_PLAYWRIGHT_BASE_URL,
+        storageState: authFile('local'),
       },
       dependencies: ['setup-local'],
     },

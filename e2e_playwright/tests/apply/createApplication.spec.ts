@@ -4,6 +4,8 @@ import { fillInApplication, seeConfirmation, startApplication, viewSubmittedAppl
 import { buildApplicationData, person } from '../../utils/apply'
 import { personName } from '../../../server/utils/personUtils'
 
+test.use({ storageState: { cookies: [], origins: [] } })
+
 test('Creating an application', async ({ page, referrer }) => {
   test.setTimeout(4 * 60 * 1000)
 

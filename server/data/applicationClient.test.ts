@@ -24,6 +24,8 @@ describeClient('ApplicationClient', provider => {
   describe('create', () => {
     it('should return an application when a crn is posted', async () => {
       const application = cas3ApplicationFactory.build()
+      application.referredBy = 'FAMA'
+      application.referralContext = 'eligible'
       const offence = activeOffenceFactory.build()
       config.flags.oasysDisabled = false
 
@@ -42,6 +44,8 @@ describeClient('ApplicationClient', provider => {
             convictionId: offence.convictionId,
             deliusEventNumber: offence.deliusEventNumber,
             offenceId: offence.offenceId,
+            referredBy: 'FAMA',
+            referralContext: 'eligible',
           },
         },
         willRespondWith: {

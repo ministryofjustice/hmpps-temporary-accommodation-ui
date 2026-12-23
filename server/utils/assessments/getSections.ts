@@ -9,7 +9,16 @@ export default (
   applicationOrAssessment: Application | Assessment,
   excludeCheckYourAnswers: boolean = false,
 ): FormSections => {
-  const sections = isAssessment(applicationOrAssessment) ? Assess.sections : Apply.sections
+  const isAnAssessment = isAssessment(applicationOrAssessment)
+  let sections = isAnAssessment ? Assess.sections : Apply.sections
+
+  if (!isAnAssessment && !('referredBy' in applicationOrAssessment && applicationOrAssessment.referredBy)) {
+    sections = sections.map(section =>
+      section.name === 'AccommodationNeed'
+        ? { ...section, tasks: section.tasks.filter(task => task.id !== 'eligibility-exception') }
+        : section,
+    )
+  }
 
   return excludeCheckYourAnswers ? sections.filter(section => section.name !== CheckYourAnswers.name) : sections
 }

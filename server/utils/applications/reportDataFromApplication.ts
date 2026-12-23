@@ -1,6 +1,7 @@
 import { YesOrNo } from '@approved-premises/ui'
 import { eligibilityReasons } from '../../form-pages/apply/accommodation-need/eligibility/eligibilityReason'
-import { TemporaryAccommodationApplication as Application } from '../../@types/shared'
+import { exceptionReasons } from '../../form-pages/apply/accommodation-need/eligibility-exception/exceptionReason'
+import { Cas3EligibilityOverrideDto, TemporaryAccommodationApplication as Application } from '../../@types/shared'
 import { SessionDataError } from '../errors'
 import { stripWhitespace } from '../utils'
 import { releaseTypes } from '../../form-pages/apply/accommodation-need/sentence-information/releaseType'
@@ -90,6 +91,29 @@ const eligibilityReasonFromApplication = (application: Application): string => {
   }
 
   return null
+}
+const eligibilityOverrideFromApplication = (application: Application): Cas3EligibilityOverrideDto | undefined => {
+  if (!('referredBy' in application && application.referredBy)) {
+    return undefined
+  }
+
+  const answers = application.data?.['eligibility-exception']?.['eligibility-reason']
+  if (
+    typeof answers?.exceptionReason !== 'string' ||
+    !Object.keys(exceptionReasons).includes(answers.exceptionReason) ||
+    typeof answers.otherDetail !== 'string' ||
+    !answers.otherDetail ||
+    typeof answers.managerName !== 'string' ||
+    !answers.managerName
+  ) {
+    throw new SessionDataError('No application eligibility exception data')
+  }
+
+  return {
+    reason: answers.exceptionReason,
+    supportingInformation: answers.otherDetail,
+    approvingManagerName: answers.managerName,
+  }
 }
 
 const personReleaseDateFromApplication = (application: Application): string => {
@@ -183,6 +207,7 @@ export {
   dutyToReferLocalAuthorityAreaNameFromApplication,
   dutyToReferOutcomeFromApplication,
   eligibilityReasonFromApplication,
+  eligibilityOverrideFromApplication,
   isApplicationEligibleFromApplication,
   isDutyToReferSubmittedFromApplication,
   needsAccessiblePropertyFromApplication,

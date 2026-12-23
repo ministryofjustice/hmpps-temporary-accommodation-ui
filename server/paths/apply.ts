@@ -10,6 +10,7 @@ const personPath = peoplePath.path(':crn')
 const paths = {
   applications: {
     new: applicationsPath.path('new'),
+    famaOverride: applicationsPath.path('fama'),
     start: applicationsPath.path('start'),
     people: {
       find: peoplePath.path('find'),

@@ -48,6 +48,88 @@ describe('applicationsController', () => {
     ;(extractCallConfig as jest.MockedFn<typeof extractCallConfig>).mockReturnValue(callConfig)
   })
 
+  describe('confirmOverride', () => {
+    const person = personFactory.build()
+    const offence = activeOffenceFactory.build()
+    const referral = { referredBy: 'FAMA', referralContext: 'eligible' }
+
+    beforeEach(() => {
+      jest.clearAllMocks()
+      personService.findByCrn.mockResolvedValue(person)
+      personService.getOffences.mockResolvedValue([offence])
+    })
+
+    it('maps the FAMA context query to the confirmation page', async () => {
+      request = createMock<Request>({
+        query: { crn: person.crn, context: 'eligible' },
+      })
+
+      await applicationsController.confirmOverride()(request, response, next)
+
+      expect(response.render).toHaveBeenCalledWith(
+        'applications/pages/eligibility-exception/confirm-details',
+        expect.objectContaining({ crn: person.crn, offenceId: offence.offenceId, referral }),
+      )
+    })
+
+    it('redirects to referrals when no context is provided', async () => {
+      request = createMock<Request>({ query: { crn: person.crn } })
+
+      await applicationsController.confirmOverride()(request, response, next)
+
+      expect(response.redirect).toHaveBeenCalledWith(paths.applications.index.pattern)
+      expect(personService.findByCrn).not.toHaveBeenCalled()
+    })
+
+    it('redirects to referrals when the CRN is absent', async () => {
+      request = createMock<Request>({ query: { context: 'eligible' } })
+
+      await applicationsController.confirmOverride()(request, response, next)
+
+      expect(response.redirect).toHaveBeenCalledWith(paths.applications.index.pattern)
+      expect(personService.findByCrn).not.toHaveBeenCalled()
+    })
+
+    it('does not preselect an offence when there are multiple offences', async () => {
+      personService.getOffences.mockResolvedValue([offence, activeOffenceFactory.build()])
+      request = createMock<Request>({ query: { crn: person.crn, context: 'eligible' } })
+
+      await applicationsController.confirmOverride()(request, response, next)
+
+      expect(response.render).toHaveBeenCalledWith(
+        'applications/pages/eligibility-exception/confirm-details',
+        expect.objectContaining({ offenceId: null, referral }),
+      )
+    })
+
+    it('renders guidance on a missing NOMS number when the offences lookup returns 404', async () => {
+      personService.getOffences.mockRejectedValue(<SanitisedError>{ data: { status: 404 } })
+      request = createMock<Request>({ query: { crn: person.crn, context: 'eligible' } })
+
+      await applicationsController.confirmOverride()(request, response, next)
+
+      expect(response.render).toHaveBeenCalledWith('applications/people/missingNoms')
+    })
+
+    it.each(['findByCrn', 'getOffences'] as const)('propagates %s failures', async method => {
+      const error = new Error('Lookup failed')
+      personService[method].mockRejectedValue(error)
+      request = createMock<Request>({ query: { crn: person.crn, context: 'eligible' } })
+
+      await expect(applicationsController.confirmOverride()(request, response, next)).rejects.toBe(error)
+      expect(response.render).not.toHaveBeenCalled()
+    })
+
+    it('rejects invalid context query values', async () => {
+      request = createMock<Request>({ query: { crn: person.crn, context: ['eligible', 'other'] } })
+
+      await expect(applicationsController.confirmOverride()(request, response, next)).rejects.toMatchObject({
+        status: 400,
+      })
+      expect(personService.findByCrn).not.toHaveBeenCalled()
+    })
+  })
+
   describe('index', () => {
     it('renders the index view', async () => {
       const applications: GroupedApplications = {
@@ -170,6 +252,13 @@ describe('applicationsController', () => {
 
           expect(response.render).toHaveBeenCalledWith('applications/people/missingNoms')
         })
+
+        it('propagates unexpected errors', async () => {
+          const error = new Error('Offence lookup failed')
+          personService.getOffences.mockRejectedValue(error)
+
+          await expect(applicationsController.new()(request, response, next)).rejects.toBe(error)
+        })
       })
 
       describe('if an error has not been sent to the flash', () => {
@@ -279,12 +368,43 @@ describe('applicationsController', () => {
     const offences = activeOffenceFactory.buildList(2)
 
     beforeEach(() => {
+      jest.clearAllMocks()
       request = createMock<Request>()
       request.body.crn = 'some-crn'
       request.body.offenceId = offences[0].offenceId
 
       personService.getOffences.mockResolvedValue(offences)
       applicationService.createApplication.mockResolvedValue(application)
+    })
+
+    it('passes submitted referral values rather than query values to application creation', async () => {
+      request = createMock<Request>({
+        query: { referredBy: 'ignored', referralContext: 'ignored' },
+        body: { crn: 'some-crn', offenceId: offences[0].offenceId, referredBy: 'FAMA', referralContext: 'eligible' },
+      })
+
+      await applicationsController.create()(request, response, next)
+
+      expect(applicationService.createApplication).toHaveBeenCalledWith(
+        callConfig,
+        'some-crn',
+        offences[0],
+        'FAMA',
+        'eligible',
+      )
+    })
+
+    it('preserves referral values in the offence selection redirect', async () => {
+      request.body.offenceId = null
+      request.body.referredBy = 'FAMA'
+      request.body.referralContext = 'eligible'
+
+      await applicationsController.create()(request, response, next)
+
+      expect(response.redirect).toHaveBeenCalledWith(
+        '/referrals/people/some-crn/select-offence?referredBy=FAMA&referralContext=eligible',
+      )
+      expect(applicationService.createApplication).not.toHaveBeenCalled()
     })
 
     it('creates an application and redirects to the first page of the first step', async () => {
@@ -295,7 +415,13 @@ describe('applicationsController', () => {
 
       await requestHandler(request, response, next)
 
-      expect(applicationService.createApplication).toHaveBeenCalledWith(callConfig, 'some-crn', offences[0])
+      expect(applicationService.createApplication).toHaveBeenCalledWith(
+        callConfig,
+        'some-crn',
+        offences[0],
+        undefined,
+        undefined,
+      )
       expect(firstPageOfApplicationJourney).toHaveBeenCalledWith(application)
       expect(response.redirect).toHaveBeenCalledWith(firstPage)
     })

@@ -11,6 +11,7 @@ import { DateFormats } from '../../utils/dateUtils'
 import extractCallConfig from '../../utils/restUtils'
 import { catchValidationErrorOrPropogate, fetchErrorsAndUserInput, insertGenericError } from '../../utils/validation'
 import TimelineService from '../../services/assessments/timelineService'
+import referralQuery from '../../utils/referralQuery'
 
 export default class ApplicationsController {
   constructor(
@@ -99,17 +100,56 @@ export default class ApplicationsController {
     }
   }
 
+  confirmOverride(): RequestHandler {
+    return async (req: Request, res: Response) => {
+      const callConfig = extractCallConfig(req)
+      const crn = req.query?.crn as string
+      const referral = referralQuery({ referredBy: 'FAMA', referralContext: req.query.context })
+      if (!crn || !referral.referredBy || !referral.referralContext) {
+        return res.redirect(paths.applications.index.pattern)
+      }
+      const person = await this.personService.findByCrn(callConfig, crn)
+      try {
+        const offences = await this.personService.getOffences(callConfig, crn)
+        const offenceId = offences.length === 1 ? offences[0].offenceId : null
+
+        return res.render(`applications/pages/eligibility-exception/confirm-details`, {
+          person,
+          date: DateFormats.dateObjtoUIDate(new Date()),
+          crn,
+          offenceId,
+          referral,
+        })
+      } catch (e) {
+        if (e?.data?.status === 404) {
+          return res.render('applications/people/missingNoms')
+        }
+
+        throw e
+      }
+    }
+  }
+
   create(): RequestHandler {
     return async (req: Request, res: Response) => {
       const callConfig = extractCallConfig(req)
       const { crn, offenceId } = req.body
+      const referral = referralQuery(req.body)
       if (!offenceId) {
-        res.redirect(paths.applications.people.selectOffence({ crn }))
+        const query = new URLSearchParams(referral).toString()
+        const selectOffencePath = paths.applications.people.selectOffence({ crn })
+        res.redirect(query ? `${selectOffencePath}?${query}` : selectOffencePath)
       } else {
         const offences = await this.personService.getOffences(callConfig, crn)
         const indexOffence = offences.find(o => o.offenceId === offenceId)
 
-        const application = await this.applicationService.createApplication(callConfig, crn, indexOffence)
+        const application = await this.applicationService.createApplication(
+          callConfig,
+          crn,
+          indexOffence,
+          referral.referredBy,
+          referral.referralContext,
+        )
         req.session.application = application
 
         res.redirect(firstPageOfApplicationJourney(application))

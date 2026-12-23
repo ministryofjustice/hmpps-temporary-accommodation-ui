@@ -10,7 +10,13 @@ jest.mock('../../form-pages/apply', () => {
     sections: [
       {
         title: 'Apply section',
+        name: 'AccommodationNeed',
         tasks: [
+          {
+            id: 'eligibility-exception',
+            title: 'Exceptional exception',
+            pages: {},
+          },
           {
             id: 'apply-page-1',
             title: 'Apply page one',
@@ -52,7 +58,30 @@ describe('getSections', () => {
     const application = applicationFactory.build()
     const sections = getSections(application)
 
-    expect(sections).toEqual(Apply.sections)
+    expect(sections[0].tasks.map(task => task.id)).toEqual(['apply-page-1'])
+    expect(sections[1]).toEqual(Apply.sections[1])
+  })
+
+  it('includes the exception task when the application has a referrer', () => {
+    ;(isAssessment as jest.MockedFunction<typeof isAssessment>).mockReturnValue(false)
+
+    const application = { ...applicationFactory.build(), referredBy: 'FAMA' }
+    expect(getSections(application)[0].tasks.map(task => task.id)).toEqual(['eligibility-exception', 'apply-page-1'])
+  })
+
+  it('does not mutate the shared form when filtering tasks', () => {
+    ;(isAssessment as jest.MockedFunction<typeof isAssessment>).mockReturnValue(false)
+
+    getSections(applicationFactory.build())
+    const application = { ...applicationFactory.build(), referredBy: 'FAMA' }
+    expect(getSections(application)[0].tasks.map(task => task.id)).toEqual(['eligibility-exception', 'apply-page-1'])
+  })
+
+  it('excludes the exception task for an empty referrer', () => {
+    ;(isAssessment as jest.MockedFunction<typeof isAssessment>).mockReturnValue(false)
+
+    const application = { ...applicationFactory.build(), referredBy: '' }
+    expect(getSections(application)[0].tasks.map(task => task.id)).toEqual(['apply-page-1'])
   })
 
   it('returns Assess sections when given an application', () => {
@@ -70,6 +99,7 @@ describe('getSections', () => {
     const application = applicationFactory.build()
     const sections = getSections(application, true)
 
-    expect(sections).toEqual([Apply.sections[0]])
+    expect(sections).toHaveLength(1)
+    expect(sections[0].tasks.map(task => task.id)).toEqual(['apply-page-1'])
   })
 })

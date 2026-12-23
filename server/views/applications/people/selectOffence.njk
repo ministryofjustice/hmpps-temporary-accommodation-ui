@@ -20,6 +20,8 @@
         <form action="{{ paths.applications.create() }}" method="post">
           <input type="hidden" name="_csrf" value="{{ csrfToken }}"/>
           <input type="hidden" name="crn" value="{{ person.crn }}"/>
+          <input type="hidden" name="referredBy" value="{{ referral.referredBy }}"/>
+          <input type="hidden" name="referralContext" value="{{ referral.referralContext }}"/>
 
           {{
             govukTable({

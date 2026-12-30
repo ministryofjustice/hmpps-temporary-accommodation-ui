@@ -101,7 +101,6 @@ const resolveBlockingBookingsForCleanup = async (page: Page, premisesId: string,
     // eslint-disable-next-line no-await-in-loop
     const blocking = await findBlockingBooking(page)
     if (!blocking) {
-      // No more blocking bookings
       return
     }
 

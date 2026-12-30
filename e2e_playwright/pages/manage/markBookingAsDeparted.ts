@@ -7,8 +7,7 @@ export class MarkBookingAsDepartedPage extends BasePage {
     return new MarkBookingAsDepartedPage(page)
   }
 
-  async addDepartureDate() {
-    const date = new Date()
+  async addDepartureDate(date: Date = new Date()) {
     const dateGroup = this.page.getByRole('group', { name: 'What was the departure date?' })
     await dateGroup.getByLabel('Day').fill(date.getDate().toString())
     await dateGroup.getByLabel('Month').fill((date.getMonth() + 1).toString())

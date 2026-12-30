@@ -1,5 +1,5 @@
 import { Page, expect } from '@playwright/test'
-import { addDays } from 'date-fns'
+import { addDays, parse } from 'date-fns'
 import type { Cas3NewBooking } from '@approved-premises/api'
 import { CancelBookingPage } from 'e2e_playwright/pages/manage/cancelBookingPage'
 import { MarkBookingAsConfirmedPage } from 'e2e_playwright/pages/manage/markBookingAsConfirmedPage'
@@ -110,7 +110,15 @@ const resolveBlockingBookingsForCleanup = async (page: Page, premisesId: string,
 
     if (blocking.statusText.includes('Active')) {
       // eslint-disable-next-line no-await-in-loop
-      await markBookingAsDeparted(page)
+      const bookingShowPage = await BookingShowPage.initialise(page)
+      // eslint-disable-next-line no-await-in-loop
+      const arrivalDateText = (await bookingShowPage.getRowTextByLabel('Arrival date').textContent())?.trim()
+      const arrivalDate = arrivalDateText ? parse(arrivalDateText, 'd MMMM y', new Date()) : undefined
+      const today = new Date()
+      const departureDate = arrivalDate && arrivalDate > today ? arrivalDate : today
+
+      // eslint-disable-next-line no-await-in-loop
+      await markBookingAsDeparted(page, departureDate)
     } else {
       // eslint-disable-next-line no-await-in-loop
       const bookingShowPage = await BookingShowPage.initialise(page)
@@ -854,12 +862,12 @@ export const extendOrShortenBookingWithError = async (page: Page) => {
   await extendOrShortenBookingPage.shouldShowErrorSummary(['You must enter a new departure date'])
 }
 
-export const markBookingAsDeparted = async (page: Page) => {
+export const markBookingAsDeparted = async (page: Page, departureDate: Date = new Date()) => {
   const bookingShowPage = await BookingShowPage.initialise(page)
   await bookingShowPage.clickMarkAsDepartedButton()
 
   const markBookingAsDepartedPage = await MarkBookingAsDepartedPage.initialise(page)
-  await markBookingAsDepartedPage.addDepartureDate()
+  await markBookingAsDepartedPage.addDepartureDate(departureDate)
   await markBookingAsDepartedPage.selectDepartureReason()
   await markBookingAsDepartedPage.selectMoveOnCategory()
   await markBookingAsDepartedPage.submitAndExpectSuccess()

@@ -15,7 +15,7 @@ export class CancelBookingPage extends BasePage {
   }
 
   async selectCancellationReason() {
-    await this.selectOptionAtRandom('What was the reason for cancellation?')
+    await this.selectOptionAtRandom('What was the reason for cancellation?', 'Select a cancellation reason')
   }
 
   async clickSubmit(): Promise<void> {

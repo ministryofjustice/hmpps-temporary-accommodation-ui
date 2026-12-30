@@ -22,11 +22,11 @@ export class MarkBookingAsDepartedPage extends BasePage {
   }
 
   async selectDepartureReason() {
-    await this.selectOptionAtRandom('What was the departure reason?')
+    await this.selectOptionAtRandom('What was the departure reason?', 'Select a departure reason')
   }
 
   async selectMoveOnCategory() {
-    await this.selectOptionAtRandom('What was the move on category?')
+    await this.selectOptionAtRandom('What was the move on category?', 'Select a move on category')
   }
 
   async submitAndExpectSuccess() {

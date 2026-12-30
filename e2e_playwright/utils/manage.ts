@@ -26,7 +26,7 @@ export function getProperty(): Property {
 
 export function getBedspace(): Bedspace {
   return {
-    reference: `Bedspace ${faker.string.alphanumeric({ length: 10, casing: 'upper' })}`,
+    reference: `Bedspace ${Date.now()}${faker.number.int({ min: 10, max: 99 })}`,
     startDate: new Date(),
     details: [],
     additionalDetails: faker.lorem.sentences(5),

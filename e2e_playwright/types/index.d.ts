@@ -44,7 +44,12 @@ declare module '@temporary-accommodation-ui/e2e' {
   }
 
   export type TestOptions = {
-    assessor: UserFullDetails
     referrer: UserLoginDetails
+    cleanupCreatedBedspaces: void
+  }
+
+  export type WorkerOptions = {
+    assessor: UserFullDetails
+    workerStorageState: string
   }
 }

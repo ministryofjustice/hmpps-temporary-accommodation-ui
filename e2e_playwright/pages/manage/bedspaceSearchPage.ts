@@ -22,11 +22,8 @@ export class BedspaceSearchPage extends BasePage {
     await dateGroup.getByLabel('Year').fill(date.getFullYear().toString())
   }
 
-  async shouldShowBedspaceResult(premisesId: string, bedspaceReference: string) {
-    const resultLink = this.page
-      .locator(`.result-card a[href*="/properties/${premisesId}/bedspaces/"]`)
-      .filter({ hasText: `Bedspace reference: ${bedspaceReference}` })
-    await expect(resultLink).toBeVisible({ timeout: 15000 })
+  async shouldShowBedspaceResult(bedspaceReference: string) {
+    await expect(this.page.getByRole('link', { name: `Bedspace reference: ${bedspaceReference}` })).toBeVisible()
   }
 
   async clickBedspaceResult(bedspaceReference: string) {

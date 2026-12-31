@@ -35,7 +35,13 @@ export class BasePage {
   }
 
   async isBannerMessageDisplayed(expectedBannerMessage: string) {
-    const bannerContent = await this.page.locator(`[class='govuk-notification-banner__content']`).textContent()
+    const banner = this.page.locator(`[class='govuk-notification-banner__content']`)
+    try {
+      await banner.waitFor({ state: 'visible', timeout: 10_000 })
+    } catch {
+      return false
+    }
+    const bannerContent = await banner.textContent()
     return bannerContent.includes(expectedBannerMessage)
   }
 

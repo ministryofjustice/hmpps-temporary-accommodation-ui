@@ -1,7 +1,6 @@
 import { fakerEN_GB as faker } from '@faker-js/faker'
 import { test } from '../../test'
 import { getBedspace, getProperty } from '../../utils/manage'
-import { signIn } from '../../steps/signIn'
 import { DateFormats } from '../../../server/utils/dateUtils'
 import {
   createProperty,
@@ -18,8 +17,7 @@ import {
   extendDeparture,
 } from '../../steps/manage'
 
-test('Creating a booking, and cancel whilst provisional', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Creating a booking, and cancel whilst provisional', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())
@@ -27,8 +25,7 @@ test('Creating a booking, and cancel whilst provisional', async ({ page, assesso
   await cancelBookingWithStatus(page, 'Provisional')
 })
 
-test('Creating a booking, and cancel whilst confirmed', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Creating a booking, and cancel whilst confirmed', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())
@@ -37,11 +34,7 @@ test('Creating a booking, and cancel whilst confirmed', async ({ page, assessor 
   await cancelBookingWithStatus(page, 'Confirmed')
 })
 
-test('Creating a booking, confirming, marking as arrived, extending, and marking as departed', async ({
-  page,
-  assessor,
-}) => {
-  await signIn(page, assessor)
+test('Creating a booking, confirming, marking as arrived, extending, and marking as departed', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())
@@ -54,11 +47,7 @@ test('Creating a booking, confirming, marking as arrived, extending, and marking
   await markBookingAsDeparted(page)
 })
 
-test('Creating a booking, confirming, marking as arrived, change arrival, change arrival error', async ({
-  page,
-  assessor,
-}) => {
-  await signIn(page, assessor)
+test('Creating a booking, confirming, marking as arrived, change arrival, change arrival error', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())
@@ -70,8 +59,7 @@ test('Creating a booking, confirming, marking as arrived, change arrival, change
   await changeArrivalDate(page)
 })
 
-test('Creating a booking, confirming, marking as arrived, and reporting an overstay', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Creating a booking, confirming, marking as arrived, and reporting an overstay', async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())
@@ -83,8 +71,7 @@ test('Creating a booking, confirming, marking as arrived, and reporting an overs
   await extendDeparture(page)
 })
 
-test("Editing a booking's turnaround time", async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test("Editing a booking's turnaround time", async ({ page }) => {
   await visitListPropertiesPage(page)
   const premisesId = await createProperty(page, getProperty())
   const newBedspaceId = await createBedspaceForExistingProperty(page, premisesId, getBedspace())

@@ -1,13 +1,13 @@
 import { config } from 'dotenv'
 import { defineConfig, devices } from '@playwright/test'
-import { TestOptions } from '@temporary-accommodation-ui/e2e'
+import { TestOptions, WorkerOptions } from '@temporary-accommodation-ui/e2e'
 
 config({
   path: `e2e_playwright.env`,
   override: true,
 })
 
-export default defineConfig<TestOptions>({
+export default defineConfig<TestOptions, WorkerOptions>({
   testDir: './',
   outputDir: './test-results',
   fullyParallel: true,
@@ -23,22 +23,11 @@ export default defineConfig<TestOptions>({
   },
   projects: [
     {
-      name: 'setup-dev',
-      testMatch: /.*\.setup\.ts/,
-      use: { baseURL: process.env.DEV_PLAYWRIGHT_BASE_URL },
-    },
-    {
       name: 'dev',
       use: {
         ...devices['Desktop Chrome'],
         baseURL: process.env.DEV_PLAYWRIGHT_BASE_URL,
       },
-      dependencies: ['setup-dev'],
-    },
-    {
-      name: 'setup-local',
-      testMatch: /.*\.setup\.ts/,
-      use: { baseURL: process.env.LOCAL_PLAYWRIGHT_BASE_URL },
     },
     {
       name: 'local',
@@ -46,7 +35,6 @@ export default defineConfig<TestOptions>({
         ...devices['Desktop Chrome'],
         baseURL: process.env.LOCAL_PLAYWRIGHT_BASE_URL,
       },
-      dependencies: ['setup-local'],
     },
   ],
 })

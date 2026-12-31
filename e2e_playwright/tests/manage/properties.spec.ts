@@ -1,5 +1,4 @@
 import { test } from '../../test'
-import { signIn } from '../../steps/signIn'
 import {
   archiveProperty,
   cancelScheduledArchiveProperty,
@@ -15,44 +14,35 @@ import {
 } from '../../steps/manage'
 import { getProperty, propertyId } from '../../utils/manage'
 
-test('Create a property', async ({ page, assessor }) => {
+test('Create a property', async ({ page }) => {
   const property = getProperty()
-
-  await signIn(page, assessor)
   await visitListPropertiesPage(page)
   await createProperty(page, property)
 })
 
-test('Show a property', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Show a property', async ({ page }) => {
   await viewExistingProperty(page, propertyId)
 })
 
-test('Edit a property', async ({ page, assessor }) => {
+test('Edit a property', async ({ page }) => {
   const property = getProperty()
   const updatedProperty = getProperty()
-
-  await signIn(page, assessor)
   await visitListPropertiesPage(page)
   await createProperty(page, property)
   await editProperty(page, property, updatedProperty)
   await showProperty(page, updatedProperty)
 })
 
-test('Archive a property', async ({ page, assessor }) => {
+test('Archive a property', async ({ page }) => {
   const property = getProperty()
-
-  await signIn(page, assessor)
   await visitListPropertiesPage(page)
   await createProperty(page, property)
   await showProperty(page, property)
   await archiveProperty(page, property)
 })
 
-test('Unarchive a property', async ({ page, assessor }) => {
+test('Unarchive a property', async ({ page }) => {
   const property = getProperty()
-
-  await signIn(page, assessor)
   await visitListPropertiesPage(page)
   await createProperty(page, property)
   await showProperty(page, property)
@@ -60,10 +50,8 @@ test('Unarchive a property', async ({ page, assessor }) => {
   await unarchiveProperty(page, property)
 })
 
-test('Cancel scheduled archive for a property', async ({ page, assessor }) => {
+test('Cancel scheduled archive for a property', async ({ page }) => {
   const property = getProperty()
-
-  await signIn(page, assessor)
   await visitListPropertiesPage(page)
   await createProperty(page, property)
   await showProperty(page, property)
@@ -71,10 +59,8 @@ test('Cancel scheduled archive for a property', async ({ page, assessor }) => {
   await cancelScheduledArchiveProperty(page, property)
 })
 
-test('Cancel scheduled unarchive for a property', async ({ page, assessor }) => {
+test('Cancel scheduled unarchive for a property', async ({ page }) => {
   const property = getProperty()
-
-  await signIn(page, assessor)
   await visitListPropertiesPage(page)
   await createProperty(page, property)
   await showProperty(page, property)

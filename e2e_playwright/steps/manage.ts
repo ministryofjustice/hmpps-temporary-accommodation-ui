@@ -1,5 +1,5 @@
 import { Page, expect } from '@playwright/test'
-import { addDays } from 'date-fns'
+import { addDays, parse } from 'date-fns'
 import type { Cas3NewBooking } from '@approved-premises/api'
 import { CancelBookingPage } from 'e2e_playwright/pages/manage/cancelBookingPage'
 import { MarkBookingAsConfirmedPage } from 'e2e_playwright/pages/manage/markBookingAsConfirmedPage'
@@ -41,6 +41,187 @@ import { visitDashboard } from './signIn'
 import { bookedBedspacePropertyId, bookingPersonCrn } from '../utils/manage'
 import { cas3NewBookingFactory } from '../../server/testutils/factories'
 
+type PendingCleanupEntry =
+  | { kind: 'bedspace'; premisesId: string; bedspaceId: string }
+  | { kind: 'property'; premisesId: string }
+
+const entitiesPendingCleanup = new WeakMap<Page, Array<PendingCleanupEntry>>()
+
+const trackBedspaceForCleanup = (page: Page, premisesId: string, bedspaceId: string) => {
+  const existing = entitiesPendingCleanup.get(page) ?? []
+  existing.push({ kind: 'bedspace', premisesId, bedspaceId })
+  entitiesPendingCleanup.set(page, existing)
+}
+
+const trackPropertyForCleanup = (page: Page, premisesId: string) => {
+  const existing = entitiesPendingCleanup.get(page) ?? []
+  existing.push({ kind: 'property', premisesId })
+  entitiesPendingCleanup.set(page, existing)
+}
+
+export const cleanupTrackedTestData = async (page: Page) => {
+  const pending = entitiesPendingCleanup.get(page) ?? []
+  entitiesPendingCleanup.delete(page)
+
+  for (const entry of pending.reverse()) {
+    if (entry.kind === 'bedspace') {
+      // eslint-disable-next-line no-await-in-loop
+      await archiveBedspaceForCleanup(page, entry.premisesId, entry.bedspaceId)
+    } else {
+      // eslint-disable-next-line no-await-in-loop
+      await archivePropertyForCleanup(page, entry.premisesId)
+    }
+  }
+}
+
+const NON_BLOCKING_BOOKING_STATUSES = ['Turnaround', 'Departed', 'Cancelled']
+
+const findBlockingBooking = async (page: Page): Promise<{ statusText: string; href: string } | undefined> => {
+  const bookingEntries = await page.locator('.listing-entry.booking-listing').all()
+
+  const entryDetails = await Promise.all(
+    bookingEntries.map(async entry => ({
+      statusText: (await entry.locator('.listing-entry__content__booking-status dd').first().innerText()).trim(),
+      href: await entry.getByRole('link', { name: 'View booking' }).getAttribute('href'),
+    })),
+  )
+
+  const blocking = entryDetails.find(
+    ({ statusText }) => !NON_BLOCKING_BOOKING_STATUSES.some(status => statusText.includes(status)),
+  )
+
+  return blocking?.href ? { statusText: blocking.statusText, href: blocking.href } : undefined
+}
+
+const resolveBlockingBookingsForCleanup = async (page: Page, premisesId: string, bedspaceId: string) => {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await ViewBedspacePage.goto(page, premisesId, bedspaceId)
+
+    // eslint-disable-next-line no-await-in-loop
+    const blocking = await findBlockingBooking(page)
+    if (!blocking) {
+      return
+    }
+
+    // eslint-disable-next-line no-await-in-loop
+    await page.goto(blocking.href)
+
+    if (blocking.statusText.includes('Active')) {
+      // eslint-disable-next-line no-await-in-loop
+      const bookingShowPage = await BookingShowPage.initialise(page)
+      // eslint-disable-next-line no-await-in-loop
+      const arrivalDateText = (await bookingShowPage.getRowTextByLabel('Arrival date').textContent())?.trim()
+      const arrivalDate = arrivalDateText ? parse(arrivalDateText, 'd MMMM y', new Date()) : undefined
+      const today = new Date()
+      const departureDate = arrivalDate && arrivalDate > today ? arrivalDate : today
+
+      // eslint-disable-next-line no-await-in-loop
+      await markBookingAsDeparted(page, departureDate)
+    } else {
+      // eslint-disable-next-line no-await-in-loop
+      const bookingShowPage = await BookingShowPage.initialise(page)
+      // eslint-disable-next-line no-await-in-loop
+      await bookingShowPage.clickCancelBookingButton()
+      // eslint-disable-next-line no-await-in-loop
+      const cancelBookingPage = await CancelBookingPage.initialise(page)
+      // eslint-disable-next-line no-await-in-loop
+      await cancelBookingPage.enterCancellationDate(new Date())
+      // eslint-disable-next-line no-await-in-loop
+      await cancelBookingPage.selectCancellationReason()
+      // eslint-disable-next-line no-await-in-loop
+      await cancelBookingPage.clickSubmit()
+    }
+  }
+}
+
+const resolveBlockingVoidsForCleanup = async (page: Page, premisesId: string, bedspaceId: string) => {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await ViewBedspacePage.goto(page, premisesId, bedspaceId)
+
+    const voidLink = page.locator('.listing-entry.lost-bed-listing').getByRole('link', { name: 'View void' }).first()
+    // eslint-disable-next-line no-await-in-loop
+    if ((await voidLink.count()) === 0) {
+      return
+    }
+
+    // eslint-disable-next-line no-await-in-loop
+    await voidLink.click()
+    // eslint-disable-next-line no-await-in-loop
+    const showVoidBedspacePage = await ViewVoidBedspacePage.initialise(page)
+    // eslint-disable-next-line no-await-in-loop
+    await showVoidBedspacePage.clickCancelVoidLink()
+
+    // eslint-disable-next-line no-await-in-loop
+    const cancelVoidBedspacePage = await CancelVoidBedspacePage.initialise(page)
+    // eslint-disable-next-line no-await-in-loop
+    await cancelVoidBedspacePage.enterCancellationNotes('Cancelled by e2e test cleanup')
+    // eslint-disable-next-line no-await-in-loop
+    await cancelVoidBedspacePage.clickSubmit()
+  }
+}
+
+export const archiveBedspaceForCleanup = async (page: Page, premisesId: string, bedspaceId: string) => {
+  try {
+    await ViewBedspacePage.goto(page, premisesId, bedspaceId)
+    const showBedspacePage = new ViewBedspacePage(page)
+
+    const statusText = await showBedspacePage.getRowTextByLabel('Bedspace status').textContent()
+    if (!statusText?.includes('Online')) {
+      return
+    }
+
+    await resolveBlockingVoidsForCleanup(page, premisesId, bedspaceId)
+    await resolveBlockingBookingsForCleanup(page, premisesId, bedspaceId)
+
+    await ViewBedspacePage.goto(page, premisesId, bedspaceId)
+    await showBedspacePage.clickArchiveButton()
+
+    const todayOption = page.getByLabel('Today')
+    const cannotArchiveHeading = page.locator('h1').filter({ hasText: 'You cannot archive' })
+    await expect(todayOption.or(cannotArchiveHeading)).toBeVisible()
+
+    if (await cannotArchiveHeading.isVisible()) {
+      return
+    }
+
+    await todayOption.click()
+    await page.getByRole('button', { name: 'Submit' }).click()
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn(`Failed to archive bedspace ${bedspaceId} for cleanup: ${error}`)
+  }
+}
+
+export const archivePropertyForCleanup = async (page: Page, premisesId: string) => {
+  try {
+    await ViewPropertyPage.goto(page, premisesId)
+    const showPropertyPage = new ViewPropertyPage(page)
+
+    const statusText = await showPropertyPage.getRowTextByLabel('Property status').textContent()
+    if (!statusText?.includes('Online')) {
+      return
+    }
+
+    await showPropertyPage.clickArchiveButton()
+
+    const todayOption = page.getByLabel('Today')
+    const cannotArchiveHeading = page.locator('h1').filter({ hasText: 'You cannot archive' })
+    await expect(todayOption.or(cannotArchiveHeading)).toBeVisible()
+
+    if (await cannotArchiveHeading.isVisible()) {
+      return
+    }
+
+    await todayOption.click()
+    await page.getByRole('button', { name: 'Submit' }).click()
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn(`Failed to archive property ${premisesId} for cleanup: ${error}`)
+  }
+}
+
 export const visitListPropertiesPage = async (page: Page) => {
   // TODO: navigate to the list properties page from the dashboard once the v2 pages are live in prod
   await ListPropertiesPage.goto(page)
@@ -60,6 +241,7 @@ export const createProperty = async (page: Page, property: Property) => {
   expect(isBannerMessageDisplayed).toBe(true)
 
   const [, premisesId] = page.url().match(/\/properties\/([^/]+)/)
+  trackPropertyForCleanup(page, premisesId)
   return premisesId
 }
 
@@ -213,6 +395,10 @@ export const createBedspace = async (page: Page, property: Property, bedspace: B
   expect(isBannerMessageDisplayed).toBe(true)
   await showBedspacePage.shouldShowPropertySummary(property)
   await showBedspacePage.shouldShowBedspaceDetails(bedspace)
+
+  const [, newPremisesId, newBedspaceId] = page.url().match(/\/properties\/([^/]+)\/bedspaces\/([^/]+)/)
+  trackBedspaceForCleanup(page, newPremisesId, newBedspaceId)
+  return newBedspaceId
 }
 
 export const createBedspaceForExistingProperty = async (page: Page, premisesId: string, bedspace: Bedspace) => {
@@ -230,6 +416,7 @@ export const createBedspaceForExistingProperty = async (page: Page, premisesId: 
   await showBedspacePage.shouldShowBedspaceDetails(bedspace)
 
   const [, , newBedspaceId] = page.url().match(/\/properties\/([^/]+)\/bedspaces\/([^/]+)/)
+  trackBedspaceForCleanup(page, premisesId, newBedspaceId)
   return newBedspaceId
 }
 
@@ -674,12 +861,12 @@ export const extendOrShortenBookingWithError = async (page: Page) => {
   await extendOrShortenBookingPage.shouldShowErrorSummary(['You must enter a new departure date'])
 }
 
-export const markBookingAsDeparted = async (page: Page) => {
+export const markBookingAsDeparted = async (page: Page, departureDate: Date = new Date()) => {
   const bookingShowPage = await BookingShowPage.initialise(page)
   await bookingShowPage.clickMarkAsDepartedButton()
 
   const markBookingAsDepartedPage = await MarkBookingAsDepartedPage.initialise(page)
-  await markBookingAsDepartedPage.addDepartureDate()
+  await markBookingAsDepartedPage.addDepartureDate(departureDate)
   await markBookingAsDepartedPage.selectDepartureReason()
   await markBookingAsDepartedPage.selectMoveOnCategory()
   await markBookingAsDepartedPage.submitAndExpectSuccess()

@@ -1,6 +1,5 @@
 import { test } from '../../test'
 import { bedspaceId, bookedBedspaceId, getBedspace, getProperty, propertyId } from '../../utils/manage'
-import { signIn } from '../../steps/signIn'
 import {
   archiveBedspace,
   assertArchiveFailure,
@@ -16,49 +15,39 @@ import {
   visitListPropertiesPage,
 } from '../../steps/manage'
 
-test('Create a bedspace', async ({ page, assessor }) => {
+test('Create a bedspace', async ({ page }) => {
   const property = getProperty()
   const bedspace = getBedspace()
-
-  await signIn(page, assessor)
   await visitListPropertiesPage(page)
   await createProperty(page, property)
   await createBedspace(page, property, bedspace)
 })
 
-test('Show a bedspace', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Show a bedspace', async ({ page }) => {
   await viewExistingBedspace(page, propertyId, bedspaceId)
 })
 
-test('Search for a bedspace', async ({ page, assessor }) => {
+test('Search for a bedspace', async ({ page }) => {
   const bedspace = getBedspace()
-
-  await signIn(page, assessor)
   await createBedspaceForExistingProperty(page, propertyId, bedspace)
   await searchForExistingBedspace(page, propertyId, bedspace.reference)
 })
 
-test('Edit a bedspace', async ({ page, assessor }) => {
+test('Edit a bedspace', async ({ page }) => {
   const bedspace = getBedspace()
   const updatedBedspace = getBedspace()
-
-  await signIn(page, assessor)
   await createBedspaceForExistingProperty(page, propertyId, bedspace)
   await editBedspaceForExistingProperty(page, bedspace, updatedBedspace)
 })
 
-test('Archive a bedspace', async ({ page, assessor }) => {
+test('Archive a bedspace', async ({ page }) => {
   const bedspace = getBedspace()
-
-  await signIn(page, assessor)
   await createBedspaceForExistingProperty(page, propertyId, bedspace)
   await archiveBedspace(page, bedspace)
 })
 
-test('Cancel archive of a bedspace', async ({ page, assessor }) => {
+test('Cancel archive of a bedspace', async ({ page }) => {
   const bedspace = getBedspace()
-  await signIn(page, assessor)
   await createBedspaceForExistingProperty(page, propertyId, bedspace)
 
   const archiveDate = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000)
@@ -66,22 +55,19 @@ test('Cancel archive of a bedspace', async ({ page, assessor }) => {
   await cancelArchiveBedspace(page, bedspace, { date: archiveDate })
 })
 
-test('Cannot archive a bedspace with blocking booking/void', async ({ page, assessor }) => {
-  await signIn(page, assessor)
+test('Cannot archive a bedspace with blocking booking/void', async ({ page }) => {
   await assertArchiveFailure(page, bookedBedspaceId)
 })
 
-test('Unarchive a bedspace', async ({ page, assessor }) => {
+test('Unarchive a bedspace', async ({ page }) => {
   const bedspace = getBedspace()
-  await signIn(page, assessor)
   await createBedspaceForExistingProperty(page, propertyId, bedspace)
   await archiveBedspace(page, bedspace)
   await unarchiveBedspace(page, bedspace)
 })
 
-test('Cancel unarchive a bedspace', async ({ page, assessor }) => {
+test('Cancel unarchive a bedspace', async ({ page }) => {
   const bedspace = getBedspace()
-  await signIn(page, assessor)
   await createBedspaceForExistingProperty(page, propertyId, bedspace)
   await archiveBedspace(page, bedspace)
 
